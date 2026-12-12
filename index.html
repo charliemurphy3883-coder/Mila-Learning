@@ -159,12 +159,12 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
 <div id="app"></div>
 <canvas id="fx"></canvas>
 <div id="ver"></div>
-<div id="splash"><div class="box"><div class="mascot">🦄</div><div class="logo" style="flex:none;font-size:clamp(34px,6vw,60px)">Mila's Learning Land</div><button class="btn go" id="start" style="font-size:clamp(28px,4vw,40px);padding:20px 40px">▶ Let's play!</button><p style="font-size:18px;opacity:.75;margin:0">🔊 Volume up! If there's no sound, check the iPad isn't on silent.</p></div></div>
+<div id="splash"><div class="box"><div class="mascot">🦄</div><div class="logo" style="flex:none;font-size:clamp(34px,6vw,60px)">Mila's Learning Land</div><button class="btn go" id="start" style="font-size:clamp(28px,4vw,40px);padding:20px 40px">▶ Let's play!</button><p style="font-size:18px;opacity:.75;margin:0">🔊 Volume up, and make sure the iPhone or iPad isn't on <b>silent</b>. The talking voice is muted in silent mode.</p></div></div>
 <script src="mila.js"></script>
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v1.3 · 12 Dec";
+  const APP_VERSION = "v1.4 · 12 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -467,9 +467,16 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     // mask of the glyph
     const m = document.createElement("canvas"); m.width = W; m.height = H; const mx = m.getContext("2d");
     mx.font = font; mx.textAlign = "center"; mx.textBaseline = "middle"; mx.fillStyle = "#000"; mx.fillText(q.glyph, W / 2, H / 2 + size * .04);
-    const md = mx.getImageData(0, 0, W, H).data, step = 7, targets = [];
-    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (md[(y * W + x) * 4 + 3] > 128) targets.push([x, y]);
+    const md = mx.getImageData(0, 0, W, H).data, step = 5, targets = [], cellSz = Math.max(14, size / 9), cellOf = [], cellN = {};
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (md[(y * W + x) * 4 + 3] > 128) {
+      const ck = Math.floor(x / cellSz) + "," + Math.floor(y / cellSz); targets.push([x, y]); cellOf.push(ck); cellN[ck] = (cellN[ck] || 0) + 1; }
+    const cells = Object.keys(cellN).filter(k => cellN[k] >= 3); // ignore tiny slivers
     const hit = new Uint8Array(targets.length); let inside = 0, outside = 0;
+    const progress = () => { // share of letter parts that are (mostly) traced
+      const got = {}; for (let i = 0; i < targets.length; i++) if (hit[i]) got[cellOf[i]] = (got[cellOf[i]] || 0) + 1;
+      const done = cells.filter(k => (got[k] || 0) / cellN[k] >= .6).length;
+      return { parts: done / Math.max(1, cells.length), ink: hit.reduce((a, b) => a + b, 0) / Math.max(1, targets.length) };
+    };
     const brush = Math.max(26, size * .11);
     function base() {
       ctx.clearRect(0, 0, W, H); ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -479,10 +486,9 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     base();
     const cols = ["#ff5fa2", "#ff9f1c", "#ffd23f", "#06d6a0", "#3a86ff", "#7b5cff"]; let hue = 0, last = null, drawing = false;
     const mark = (x, y) => {
-      let any = false; const r2 = (brush * .62) ** 2;
+      let any = false; const r2 = (brush * .5) ** 2;
       for (let i = 0; i < targets.length; i++) { const dx = targets[i][0] - x, dy = targets[i][1] - y; if (dx * dx + dy * dy < r2) { if (!hit[i]) hit[i] = 1; any = true; } }
       if (any) inside++; else outside++;
-      const cov = hit.reduce((a, b) => a + b, 0) / targets.length; $("#meter").style.width = Math.min(100, cov / .8 * 100) + "%"; return cov;
     };
     const pt = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     c.onpointerdown = e => { if (G.done) return; e.preventDefault(); c.setPointerCapture(e.pointerId); drawing = true; last = pt(e); mark(...last); };
@@ -492,12 +498,12 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
       ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke();
       const d = Math.hypot(p[0] - last[0], p[1] - last[1]), n = Math.max(1, Math.ceil(d / 8));
       for (let i = 1; i <= n; i++) mark(last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n);
-      last = p;
+      last = p; const pr = progress(); $("#meter").style.width = Math.round(pr.parts * 100) + "%";
     };
     c.onpointerup = c.onpointercancel = async () => {
       if (!drawing) return; drawing = false;
-      const cov = hit.reduce((a, b) => a + b, 0) / targets.length, messy = outside / Math.max(1, inside + outside);
-      if (cov >= .8 && messy < .5) { S.traced[q.glyph] = (S.traced[q.glyph] || 0) + 1; await correct(q.n !== null ? `${ML.NUM_WORDS[q.n]}!` : `${q.glyph.toUpperCase()}! ${ML.letterLine(q.glyph)}!`); }
+      const pr = progress(), messy = outside / Math.max(1, inside + outside); $("#meter").style.width = Math.round(pr.parts * 100) + "%";
+      if (pr.parts >= .97 && pr.ink >= .85 && messy < .5) { S.traced[q.glyph] = (S.traced[q.glyph] || 0) + 1; await correct(q.n !== null ? `${ML.NUM_WORDS[q.n]}!` : `${q.glyph.toUpperCase()}! ${ML.letterLine(q.glyph)}!`); }
       else if (messy > .6 && inside + outside > 40) { G.tries++; say("Oops, stay on the dotted lines! Let's try again."); hit.fill(0); inside = outside = 0; base(); $("#meter").style.width = "0"; }
     };
     $("#clear").onclick = () => { sfx("tap"); hit.fill(0); inside = outside = 0; base(); $("#meter").style.width = "0"; };
@@ -541,6 +547,10 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
         <p class="muted">Levels go up by themselves after two great rounds in a row (and down after two hard ones). Tap a number to change it.</p></section>
       <section class="card"><h3>Tracing done</h3><div class="gl">${traceGl(1)}</div><div class="gl">${traceGl(2)}</div><div class="gl">${traceGl(3)}</div></section>
       <section class="card"><h3>Words she has said</h3><p class="muted">${talked.length ? talked.map(esc).join(", ") : "None yet."}</p></section>
+      <section class="card"><h3>🔊 Sound check</h3>
+        <p class="muted">No talking? On iPhone and iPad the <b>silent switch</b> (or Action button) mutes the talking voice. Turn silent off and turn the volume up, then test.</p>
+        <div class="row" style="justify-content:flex-start"><button class="btn small" id="chkFx">🔔 Test sound effects</button><button class="btn small" id="chkVoice">🗣️ Test talking</button></div>
+        <p class="muted" id="chkMsg"></p></section>
       <section class="card"><h3>Settings</h3>
         <label class="muted">Name<input id="nm" value="${esc(S.name)}"></label>
         <div class="tog">🎤 Use the microphone for "What is it?" ${sw("tMic", S.settings.mic)}</div>
@@ -566,6 +576,16 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     fill(); if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", fill);
     vp.onchange = () => { S.settings.voiceName = vp.value; save(); pickVoice(); say(`Hi ${S.name}! How many apples? One, two, three!`); };
     $("#testV").onclick = () => { audio(); say(`Hi ${S.name}! What is this? It's a horse!`); };
+    $("#chkFx").onclick = () => { unlockSound(); const was = S.settings.sound; S.settings.sound = true; sfx("right"); S.settings.sound = was; $("#chkMsg").textContent = "Playing a jingle. If you heard it, sound effects work."; };
+    $("#chkVoice").onclick = () => {
+      const m = $("#chkMsg"); if (!("speechSynthesis" in window)) { m.textContent = "This browser has no talking voice. Try opening the link in Safari."; return; }
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* ignore */ }
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`Hello ${S.name}! One, two, three!`); u.lang = "en-AU"; if (voice) u.voice = voice;
+      let started = false; u.onstart = () => { started = true; m.textContent = "✓ The voice is talking now. If you can't hear it, the phone is on silent or the volume is down."; };
+      u.onerror = e => { m.textContent = "The voice failed (" + (e.error || "error") + "). Try choosing \"iPad default voice\" below."; };
+      setTimeout(() => { if (!started) m.textContent = `The voice didn't start (${speechSynthesis.getVoices().length} voices found). Close the app completely, reopen it, and test again. If it still fails, tell Claude what this says.`; }, 2500);
+      speechSynthesis.speak(u); m.textContent = "Testing…";
+    };
     $("#saveNm").onclick = () => { S.name = $("#nm").value.trim() || "Mila"; save(); renderParents(); };
     $("#bkSave").onclick = async () => {
       S.lastBackup = Date.now(); save(); const d = new Date();

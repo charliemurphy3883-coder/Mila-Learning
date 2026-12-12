@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Mila's Learning Land</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mila's Land">
+<meta name="theme-color" content="#ff5fa2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff5fa2;--purple:#7b5cff;--blue:#3a86ff;--teal:#2ec4b6;--green:#06d6a0;--yellow:#ffd23f;--orange:#ff9f1c;--red:#ef476f;--ink:#2b1650;--card:#fff;
+  --font:"Fredoka","Arial Rounded MT Bold","Avenir Next",system-ui,sans-serif;--letters:"Andika","Fredoka",system-ui,sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--font);color:var(--ink);background:linear-gradient(135deg,#ffd6ec,#e3d9ff 35%,#cdf3ff 70%,#fff3c4);background-size:300% 300%;animation:bg 18s ease infinite}
+@keyframes bg{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px;min-height:64px}
+.logo{font-weight:700;font-size:clamp(22px,3.6vw,36px);background:linear-gradient(90deg,#ff5fa2,#ff9f1c,#ffd23f,#06d6a0,#3a86ff,#7b5cff);-webkit-background-clip:text;background-clip:text;color:transparent;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:clamp(16px,2.4vw,22px);box-shadow:0 4px 0 rgba(43,22,80,.12);display:flex;gap:6px;align-items:center}
+.iconbtn{width:58px;height:58px;border-radius:50%;background:#fff;font-size:30px;box-shadow:0 5px 0 rgba(43,22,80,.15);display:grid;place-items:center;position:relative;flex:none}
+.iconbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(43,22,80,.15)}
+.hold{position:absolute;inset:-4px;border-radius:50%;border:5px solid transparent;border-top-color:var(--purple);opacity:0}
+.holding .hold{opacity:1;animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+/* home */
+.hello{display:flex;align-items:center;gap:14px}
+.mascot{font-size:clamp(64px,10vw,96px);animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(0,0,0,.12))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+.bubble{background:#fff;border-radius:24px;padding:14px 20px;font-size:clamp(20px,3vw,30px);font-weight:600;position:relative;box-shadow:0 5px 0 rgba(43,22,80,.1)}
+.bubble:before{content:"";position:absolute;left:-14px;top:50%;margin-top:-12px;border:12px solid transparent;border-right-color:#fff;border-left:0}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:clamp(10px,1.8vw,18px)}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (orientation:portrait) and (min-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{border-radius:30px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 8px 0 rgba(0,0,0,.18),inset 0 -8px 0 rgba(0,0,0,.08);position:relative;overflow:hidden;transition:transform .12s}
+.tile:active{transform:scale(.96)}
+.tile .em{font-size:clamp(54px,8.5vw,92px);filter:drop-shadow(0 4px 2px rgba(0,0,0,.18))}
+.tile .nm{font-size:clamp(20px,3vw,30px);font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.tile .lv{font-size:clamp(14px,1.8vw,18px);opacity:.95}
+.tile.locked{filter:grayscale(.7) brightness(.95)}
+.tile.locked:after{content:"🔒";position:absolute;top:10px;right:14px;font-size:30px}
+.tile:before{content:"";position:absolute;width:140%;height:60%;top:-30%;left:-20%;background:rgba(255,255,255,.18);transform:rotate(-8deg)}
+/* play */
+.bar{display:flex;align-items:center;gap:10px}
+.dots{flex:1;display:flex;gap:8px;justify-content:center}
+.dots i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px rgba(43,22,80,.15)}
+.dots i.ok{background:var(--green);box-shadow:none}.dots i.half{background:var(--yellow);box-shadow:none}.dots i.now{background:var(--pink);box-shadow:none;transform:scale(1.2)}
+.prompt{text-align:center;font-weight:700;font-size:clamp(22px,3.4vw,38px);min-height:1.3em}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,22px);position:relative}
+.field{width:100%;flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:clamp(6px,1.4vw,16px);padding:10px;background:rgba(255,255,255,.55);border-radius:34px;position:relative}
+.thing{font-size:var(--sz,72px);line-height:1;position:relative;transition:transform .2s;filter:drop-shadow(0 4px 2px rgba(0,0,0,.15));padding:4px}
+.thing:active{transform:scale(.9)}
+.thing.counted{transform:scale(1.08)}
+.thing .num{position:absolute;top:-6px;right:-6px;background:var(--pink);color:#fff;font-size:24px;font-weight:700;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.2);animation:pop .3s}
+.thing.glow{animation:glow .6s}
+@keyframes glow{50%{transform:scale(1.3)}}
+.thing.gone{opacity:.25;filter:grayscale(1)}
+.thing.gone:after{content:"✖";position:absolute;inset:0;display:grid;place-items:center;color:var(--red);font-size:.8em}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.choices{display:flex;gap:clamp(12px,2.4vw,28px);justify-content:center;flex-wrap:wrap}
+.choice{min-width:clamp(96px,14vw,150px);min-height:clamp(96px,14vw,150px);border-radius:30px;background:#fff;font-size:clamp(54px,8vw,88px);font-weight:700;box-shadow:0 8px 0 var(--sh,#c8b8ff);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 18px;transition:transform .12s}
+.choice:active{transform:translateY(5px);box-shadow:0 3px 0 var(--sh,#c8b8ff)}
+.choice small{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:120px;margin-top:4px}
+.choice small i{width:12px;height:12px;border-radius:50%;background:var(--pink)}
+.choice.letter,.choice.word{font-family:var(--letters)}
+.choice.word{font-size:clamp(44px,6.5vw,72px);min-width:clamp(150px,22vw,240px)}
+.choice.right{background:var(--green);color:#fff;--sh:#04a57b;animation:pop .4s}
+.choice.wrong{animation:shake .45s;background:#ffe3ea}
+.choice.dim{opacity:.35}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.big-pic{font-size:clamp(130px,24vh,230px);line-height:1;filter:drop-shadow(0 8px 4px rgba(0,0,0,.15));animation:bob 2.6s ease-in-out infinite}
+.big-letter{font-family:var(--letters);font-size:clamp(110px,20vh,200px);font-weight:700;line-height:1;color:var(--purple);text-shadow:0 6px 0 rgba(123,92,255,.2)}
+.row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mic{width:clamp(110px,16vw,150px);height:clamp(110px,16vw,150px);border-radius:50%;background:linear-gradient(145deg,#ff5fa2,#ff9f1c);color:#fff;font-size:clamp(54px,8vw,72px);box-shadow:0 10px 0 #d63f80;position:relative}
+.mic:active{transform:translateY(6px);box-shadow:0 4px 0 #d63f80}
+.mic.on:before,.mic.on:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:6px solid #ff5fa2;animation:ring 1.2s ease-out infinite}
+.mic.on:after{animation-delay:.6s}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.4);opacity:0}}
+.heard{font-size:clamp(18px,2.6vw,26px);min-height:1.4em;color:#6a5a8a}
+.btn{border-radius:22px;padding:14px 24px;font-size:clamp(20px,2.8vw,28px);font-weight:700;background:#fff;box-shadow:0 6px 0 rgba(43,22,80,.15);display:inline-flex;align-items:center;gap:8px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(43,22,80,.15)}
+.btn.go{background:var(--green);color:#fff;box-shadow:0 6px 0 #04a57b}
+.btn.pink{background:var(--pink);color:#fff;box-shadow:0 6px 0 #d63f80}
+.btn.small{font-size:18px;padding:10px 16px;border-radius:16px}
+.word-reveal{font-family:var(--letters);font-size:clamp(54px,9vw,96px);font-weight:700;letter-spacing:.06em;display:flex;gap:4px}
+.word-reveal span{animation:pop .4s backwards}
+/* give */
+.basket{width:min(92%,760px);min-height:clamp(130px,22vh,200px);border-radius:0 0 80px 80px;background:repeating-linear-gradient(45deg,#f4b860 0 18px,#e9a443 18px 36px);border:6px solid #c98425;display:flex;flex-wrap:wrap;gap:6px;align-content:center;justify-content:center;padding:12px;position:relative}
+.basket .count{position:absolute;right:-18px;top:-26px;background:var(--purple);color:#fff;font-size:34px;font-weight:700;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+/* spelling */
+.slots{display:flex;gap:clamp(8px,1.4vw,14px)}
+.slot{width:clamp(78px,11vw,112px);height:clamp(92px,13vw,128px);border-radius:22px;background:#fff;border:5px dashed #c8b8ff;font-family:var(--letters);font-size:clamp(56px,8vw,84px);font-weight:700;display:grid;place-items:center;color:var(--purple)}
+.slot .ghost{color:#e3dbff}
+.slot.filled{border-style:solid;border-color:var(--green);animation:pop .3s}
+.slots.wrong{animation:shake .45s}
+.tilebox{display:flex;gap:clamp(8px,1.4vw,14px);flex-wrap:wrap;justify-content:center}
+.ltile{width:clamp(78px,11vw,108px);height:clamp(78px,11vw,108px);border-radius:22px;background:var(--yellow);font-family:var(--letters);font-size:clamp(50px,7vw,72px);font-weight:700;box-shadow:0 7px 0 #d9a800}
+.ltile:active{transform:translateY(4px);box-shadow:0 3px 0 #d9a800}
+.ltile.used{visibility:hidden}
+.ltile.wrong{animation:shake .45s;background:#ffc4d3}
+/* maths */
+.sum{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);flex-wrap:wrap;width:100%}
+.grp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:42%;background:rgba(255,255,255,.6);border-radius:28px;padding:10px 14px}
+.op{font-size:clamp(56px,9vw,96px);font-weight:700;color:var(--purple)}
+/* trace */
+.tracewrap{position:relative;flex:1;min-height:0;width:100%;display:flex;gap:16px;align-items:stretch}
+.tracecv{flex:1;min-width:0;background:#fff;border-radius:34px;box-shadow:0 8px 0 rgba(43,22,80,.1);touch-action:none;display:block;width:100%;height:100%}
+.traceside{display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;width:clamp(90px,14vw,160px)}
+.traceside .pic{font-size:clamp(70px,10vw,120px)}
+.meter{width:100%;height:22px;border-radius:999px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(43,22,80,.12)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ff5fa2,#ffd23f,#06d6a0);width:0;transition:width .2s}
+@media (orientation:portrait){.tracewrap{flex-direction:column}.traceside{width:100%;flex-direction:row}}
+/* overlays */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.cheer{position:fixed;inset:0;display:grid;place-items:center;z-index:40;pointer-events:none}
+.cheer div{font-size:clamp(120px,22vw,220px);animation:cheer 1s ease forwards;filter:drop-shadow(0 10px 6px rgba(0,0,0,.2))}
+@keyframes cheer{0%{transform:scale(0) rotate(-20deg);opacity:0}30%{transform:scale(1.2) rotate(8deg);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}
+.modal{position:fixed;inset:0;background:rgba(43,22,80,.45);display:grid;place-items:center;z-index:60;padding:20px}
+.modal .box{background:#fff;border-radius:34px;padding:26px;max-width:640px;width:100%;max-height:90vh;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;box-shadow:0 14px 0 rgba(0,0,0,.15)}
+.sticker-big{font-size:clamp(130px,24vw,200px);animation:sticker 1.2s ease}
+@keyframes sticker{0%{transform:scale(0) rotate(-360deg)}70%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+.stars{font-size:clamp(40px,7vw,64px);letter-spacing:4px}
+/* stickers page */
+.book{flex:1;min-height:0;overflow:auto;background:rgba(255,255,255,.7);border-radius:34px;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;align-content:start}
+.stk{aspect-ratio:1;border-radius:26px;background:#fff;font-size:clamp(56px,8vw,76px);display:grid;place-items:center;box-shadow:0 6px 0 rgba(43,22,80,.1)}
+.stk.empty{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 4px rgba(43,22,80,.08);font-size:36px;color:#c9bfe0}
+/* grown-ups */
+.parents{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:20px;-webkit-user-select:text;user-select:text}
+.card{background:#fff;border-radius:26px;padding:18px 20px;box-shadow:0 6px 0 rgba(43,22,80,.08);display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:24px}
+.muted{color:#6a5a8a;font-size:17px;margin:0}
+.lvrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px}
+.lvrow b{min-width:130px}
+.lvb{min-width:44px;height:44px;border-radius:14px;background:#f1ecff;font-weight:700;font-size:18px}
+.lvb.on{background:var(--purple);color:#fff}
+.tog{display:flex;justify-content:space-between;align-items:center;font-size:19px;gap:10px}
+.sw{width:64px;height:36px;border-radius:999px;background:#d8d0ea;position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-checked="true"]{background:var(--green)}.sw[aria-checked="true"]:after{left:32px}
+select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px solid #e3dbff;padding:10px;width:100%;-webkit-user-select:text;user-select:text}
+.gl{display:flex;flex-wrap:wrap;gap:6px}
+.gl span{font-family:var(--letters);font-size:22px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#f1ecff}
+.gl span.y{background:var(--green);color:#fff}
+#splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:inherit}
+#splash .box{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+#ver{position:fixed;right:8px;bottom:4px;font-size:12px;opacity:.5;z-index:5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="fx"></canvas>
+<div id="ver"></div>
+<div id="splash"><div class="box"><div class="mascot">🦄</div><div class="logo" style="flex:none;font-size:clamp(34px,6vw,60px)">Mila's Learning Land</div><button class="btn go" id="start" style="font-size:clamp(28px,4vw,40px);padding:20px 40px">▶ Let's play!</button></div></div>
+<script src="mila.js"></script>
+<script>
+(function () {
+  "use strict";
+  const APP_VERSION = "v1.0 · 12 Dec";
+  const KEY = "mila-learning-v1";
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+  if (!S || S.v !== 1) S = ML.newState("Mila");
+  Object.keys(ML.ACTS).forEach(k => { if (!S.skills[k]) S.skills[k] = { level: 1, rounds: [], plays: 0 }; });
+  S.settings = Object.assign({ voiceName: "", mic: true, sound: true, showWords: true, unlockAll: false }, S.settings || {});
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+  $("#ver").textContent = APP_VERSION;
+
+  /* ---------- sound ---------- */
+  let AC = null;
+  const audio = () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { /* no audio */ } };
+  function tone(f, t0, dur, type = "sine", vol = .18) {
+    if (!AC || !S.settings.sound) return; const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, AC.currentTime + t0); g.gain.setValueAtTime(0, AC.currentTime + t0);
+    g.gain.linearRampToValueAtTime(vol, AC.currentTime + t0 + .02); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + t0 + dur);
+    o.connect(g).connect(AC.destination); o.start(AC.currentTime + t0); o.stop(AC.currentTime + t0 + dur + .05);
+  }
+  const sfx = k => ({
+    tap: () => tone(660, 0, .1, "triangle", .12),
+    pop: () => { tone(520, 0, .08, "square", .06); tone(880, .05, .1, "triangle", .1); },
+    right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .25, "triangle")),
+    wrong: () => { tone(330, 0, .18, "sine", .12); tone(262, .15, .25, "sine", .12); },
+    fanfare: () => [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, .3, "triangle", .16)),
+  }[k] || (() => {}))();
+
+  /* ---------- voice ---------- */
+  let voice = null;
+  function voices() { return ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang)); }
+  function pickVoice() {
+    const vs = voices(); if (S.settings.voiceName === "__system") { voice = null; return; }
+    voice = vs.find(v => v.name === S.settings.voiceName) || vs.find(v => /premium|enhanced/i.test(v.name + v.voiceURI) && /en-(AU|GB)/i.test(v.lang))
+      || vs.find(v => /Karen|Catherine|Serena|Kate|Samantha/i.test(v.name)) || vs.find(v => /en-AU/i.test(v.lang)) || vs[0] || null;
+  }
+  if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
+  let sayToken = 0;
+  function say(text, opts = {}) {
+    return new Promise(res => {
+      if (!("speechSynthesis" in window) || !text) return res();
+      const my = ++sayToken; if (!opts.queue) speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-AU";
+      u.rate = opts.rate || .92; u.pitch = opts.pitch || 1.12;
+      let done = false; const fin = () => { if (!done) { done = true; res(my === sayToken); } };
+      u.onend = fin; u.onerror = fin; setTimeout(fin, 900 + text.length * 110);
+      speechSynthesis.speak(u);
+    });
+  }
+  const hush = () => { sayToken++; if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+
+  /* ---------- confetti ---------- */
+  const cv = $("#fx"), cx = cv.getContext("2d"); let parts = [], raf = 0;
+  const fit = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }; fit(); addEventListener("resize", fit);
+  function confetti(n = 120) {
+    const cols = ["#ff5fa2", "#ffd23f", "#06d6a0", "#3a86ff", "#7b5cff", "#ff9f1c"];
+    for (let i = 0; i < n; i++) parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .3, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 6, r: 6 + Math.random() * 10, c: cols[i % cols.length], a: Math.random() * 6, s: Math.random() < .3 });
+    if (!raf) loop();
+  }
+  function loop() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy * devicePixelRatio; p.a += .1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c;
+      if (p.s) { cx.beginPath(); cx.arc(0, 0, p.r * .6, 0, 7); cx.fill(); } else cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); });
+    parts = parts.filter(p => p.y < cv.height + 40);
+    raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, cv.width, cv.height), 0);
+  }
+  function cheer(em = "🌟") { const d = document.createElement("div"); d.className = "cheer"; d.innerHTML = `<div>${em}</div>`; document.body.appendChild(d); setTimeout(() => d.remove(), 1000); }
+
+  /* ---------- screens ---------- */
+  const app = $("#app");
+  let screen = "home", G = null; // G = current game
+  const PRAISE = ["Yay! Well done!", "Woohoo! You did it!", "Super star!", "Amazing!", "Brilliant!", "Hooray!", "Great job, Mila!", "You're so clever!"];
+  const CHEERS = ["🌟", "🎉", "💖", "⭐", "🥳", "🌈"];
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const locked = k => k === "maths" && !S.settings.unlockAll && S.skills.count.level < 3;
+
+  function topbar(inner) { return `<div class="top">${inner}</div>`; }
+  function render() {
+    hush(); stopListen();
+    if (screen === "home") renderHome(); else if (screen === "stickers") renderStickers(); else if (screen === "parents") renderParents();
+  }
+  function renderHome() {
+    const order = ["count", "talk", "letters", "words", "trace", "maths"];
+    app.innerHTML = topbar(`<div class="logo">Mila's Learning Land</div><span class="pill">⭐ ${S.stars}</span><button class="iconbtn" id="gear" aria-label="Grown-ups">⚙️<span class="hold"></span></button>`) +
+      `<div class="screen"><div class="hello"><div class="mascot">🦄</div><div class="bubble" id="hi">Hi ${esc(S.name)}! What shall we play?</div></div>
+      <div class="tiles">${order.map(k => { const a = ML.ACTS[k]; return `<button class="tile ${locked(k) ? "locked" : ""}" style="--c:${a.color}" data-act="${k}"><span class="em">${a.icon}</span><span class="nm">${a.name}</span><span class="lv">${"⭐".repeat(S.skills[k].level)}</span></button>`; }).join("")}
+        <button class="tile" style="--c:#ffbf00" data-stickers><span class="em">📒</span><span class="nm">My stickers</span><span class="lv">${S.stickers.length} of ${ML.STICKERS.length}</span></button>
+        <button class="tile" style="--c:#ef476f" data-surprise><span class="em">🎁</span><span class="nm">Surprise me!</span><span class="lv">Pick for me</span></button>
+      </div></div>`;
+    holdGear();
+  }
+  function holdGear() {
+    const g = $("#gear"); if (!g) return; let t = null;
+    const start = e => { e.preventDefault(); g.classList.add("holding"); t = setTimeout(() => { g.classList.remove("holding"); screen = "parents"; render(); }, 1800); };
+    const stop = () => { clearTimeout(t); g.classList.remove("holding"); };
+    g.addEventListener("pointerdown", start); g.addEventListener("pointerup", stop); g.addEventListener("pointerleave", stop); g.addEventListener("pointercancel", stop);
+    g.onclick = () => { say("Grown-ups: press and hold."); };
+  }
+
+  /* ---------- game flow ---------- */
+  function startGame(act) {
+    if (locked(act)) { sfx("wrong"); say("Keep practising your counting to unlock adding! You're nearly there."); return; }
+    const lvl = S.skills[act].level, total = act === "trace" ? 3 : 5;
+    G = { act, lvl, total, i: 0, score: 0, marks: [], recent: [] };
+    S.days[today()] = (S.days[today()] || 0) + 1; save();
+    screen = "game"; nextQ();
+  }
+  function nextQ() {
+    if (G.i >= G.total) return endGame();
+    G.q = ML.make(G.act, G.lvl, { recent: G.recent, traced: S.traced }); G.tries = 0; G.done = false;
+    if (G.q.word) G.recent.push(G.q.word);
+    drawGame(); const q0 = G.q; setTimeout(() => { if (screen === "game" && G && G.q === q0) say(q0.say); }, 250);
+  }
+  function gameBar() {
+    const a = ML.ACTS[G.act];
+    return topbar(`<button class="iconbtn" id="home" aria-label="Home">🏠</button><div class="dots">${Array.from({ length: G.total }, (_, i) => `<i class="${G.marks[i] || (i === G.i ? "now" : "")}"></i>`).join("")}</div><button class="iconbtn" id="again" aria-label="Say it again">🔊</button>`) +
+      `<div class="prompt" style="color:${a.color}">${esc(G.q.sayShort || "")}</div>`;
+  }
+  function bindBar() { $("#home").onclick = () => { sfx("tap"); screen = "home"; G = Object.assign({}, G, { done: true }); render(); }; $("#again").onclick = () => { sfx("tap"); say(G.q.say); }; }
+  function drawGame() {
+    const q = G.q; let body = "";
+    const sz = n => n <= 3 ? 110 : n <= 5 ? 96 : n <= 8 ? 80 : 70;
+    const things = (n, em, cls = "") => Array.from({ length: n }, (_, i) => `<button class="thing ${cls}" data-t="${i}" style="--sz:${sz(n)}px">${em}</button>`).join("");
+    const numChoices = (arr, dots) => `<div class="choices">${arr.map(n => `<button class="choice" data-n="${n}">${n}${dots ? `<small>${"<i></i>".repeat(n)}</small>` : ""}</button>`).join("")}</div>`;
+    if (q.kind === "count") body = `<div class="field" id="field">${things(q.n, q.item[0])}</div>${numChoices(q.choices, q.dots)}`;
+    else if (q.kind === "give") body = `<div class="field" id="field" style="flex:0 0 auto;min-height:30%">${things(q.total, q.item[0])}</div><div class="basket" id="basket"><span class="count" id="bcount">0</span></div><button class="btn go" id="done">✔ Done!</button>`;
+    else if (q.kind === "findnum") body = numChoices(q.choices.slice(0, 4), false);
+    else if (q.kind === "talk") body = `<div class="big-pic" id="pic">${q.emoji}</div><div id="reveal" class="word-reveal"></div>
+      <div class="row">${listenable() ? `<button class="mic" id="mic" aria-label="Talk">🎤</button>` : `<button class="btn pink" id="said">🗣️ I said it!</button>`}<button class="btn" id="hint">💡 Help</button></div><div class="heard" id="heard">${listenable() ? "" : "Say it out loud, then tap the pink button!"}</div>`;
+    else if (q.kind === "letter") body = `${q.show ? `<div class="big-letter">${q.show}</div>` : q.pic ? `<div class="big-pic" style="font-size:clamp(90px,16vh,150px)">${q.pic}</div>` : ""}<div class="choices">${q.choices.map(c => `<button class="choice letter" data-l="${c}">${c}</button>`).join("")}</div>`;
+    else if (q.kind === "wordmatch") body = `<div class="big-pic">${q.emoji}</div><div class="choices">${q.choices.map(w => `<button class="choice word" data-w="${w}">${w}</button>`).join("")}</div>`;
+    else if (q.kind === "spell") body = `<div class="big-pic" style="font-size:clamp(100px,18vh,170px)">${q.emoji}</div><div class="slots" id="slots">${q.word.split("").map(c => `<div class="slot">${q.guide ? `<span class="ghost">${c}</span>` : ""}</div>`).join("")}</div><div class="tilebox">${q.tiles.map((c, i) => `<button class="ltile" data-i="${i}">${c}</button>`).join("")}</div>`;
+    else if (q.kind === "add" || q.kind === "take") {
+      body = q.kind === "add"
+        ? `<div class="sum"><div class="grp">${things(q.a, q.item[0])}</div><div class="op">+</div><div class="grp">${things(q.b, q.item[0]).replace(/data-t="(\d+)"/g, (m, i) => `data-t="${q.a + +i}"`)}</div></div>${numChoices(q.choices, G.lvl <= 1)}`
+        : `<div class="sum"><div class="grp" style="max-width:90%">${things(q.a, q.item[0])}</div></div>${numChoices(q.choices, G.lvl <= 3)}`;
+    } else if (q.kind === "trace") body = `<div class="tracewrap"><canvas class="tracecv" id="tcv"></canvas><div class="traceside">${q.pic ? `<div class="pic">${q.pic}</div>` : `<div class="pic" style="font-size:40px;display:flex;flex-wrap:wrap;max-width:140px;justify-content:center">${"🍓".repeat(q.n)}</div>`}<div class="meter"><i id="meter"></i></div><button class="btn small" id="clear">🧽 Again</button></div></div>`;
+    app.innerHTML = gameBar() + `<div class="screen"><div class="stage">${body}</div></div>`;
+    bindBar(); bindQ();
+  }
+
+  // counting along: tapping things
+  function bindCounting(onTap) {
+    let k = 0;
+    app.querySelectorAll(".thing").forEach(t => t.onclick = () => {
+      if (t.classList.contains("counted") || t.classList.contains("gone")) return;
+      k++; t.classList.add("counted"); t.insertAdjacentHTML("beforeend", `<span class="num">${k}</span>`); sfx("pop");
+      say(ML.NUM_WORDS[k] || String(k), { rate: 1.05 }); if (onTap) onTap(k);
+    });
+  }
+  async function countTogether(selector = ".thing:not(.gone)", n) {
+    const ts = [...app.querySelectorAll(selector)]; ts.forEach(t => { t.classList.remove("counted"); const s = t.querySelector(".num"); if (s) s.remove(); });
+    await say("Let's count together!");
+    for (let i = 0; i < ts.length; i++) { const t = ts[i]; t.classList.add("counted", "glow"); t.insertAdjacentHTML("beforeend", `<span class="num">${i + 1}</span>`); await say(ML.NUM_WORDS[i + 1], { rate: 1 }); await wait(250); t.classList.remove("glow"); }
+    return ts.length;
+  }
+
+  function bindQ() {
+    const q = G.q;
+    if (q.kind === "count" || q.kind === "add" || q.kind === "take") {
+      if (q.kind === "take") { // animate taking away
+        const ts = [...app.querySelectorAll(".thing")]; setTimeout(async () => { await wait(1600); for (let i = 0; i < q.b; i++) { const t = ts[ts.length - 1 - i]; t.classList.add("gone"); sfx("pop"); await wait(450); } }, 0);
+      }
+      bindCounting();
+      app.querySelectorAll(".choice[data-n]").forEach(b => b.onclick = () => answerNum(b, +b.dataset.n));
+    } else if (q.kind === "findnum") app.querySelectorAll(".choice").forEach(b => b.onclick = () => answerNum(b, +b.dataset.n));
+    else if (q.kind === "give") bindGive();
+    else if (q.kind === "talk") bindTalk();
+    else if (q.kind === "letter") app.querySelectorAll(".choice").forEach(b => b.onclick = () => answerPick(b, b.dataset.l === q.target, async () => { await say(ML.letterLine(q.target)); }));
+    else if (q.kind === "wordmatch") app.querySelectorAll(".choice").forEach(b => b.onclick = () => answerPick(b, b.dataset.w === q.word, async () => { await say(`${q.word}. ${q.word.split("").join(", ")}. ${q.word}!`); }));
+    else if (q.kind === "spell") bindSpell();
+    else if (q.kind === "trace") bindTrace();
+  }
+
+  async function answerNum(btn, n) {
+    if (G.done) return; const q = G.q;
+    if (n === q.n) {
+      btn.classList.add("right"); app.querySelectorAll(".choice").forEach(b => b !== btn && b.classList.add("dim"));
+      const extra = q.kind === "add" ? `${ML.NUM_WORDS[q.a]} and ${ML.NUM_WORDS[q.b]} make ${ML.NUM_WORDS[q.n]}!` : q.kind === "take" ? `${ML.NUM_WORDS[q.a]} take away ${ML.NUM_WORDS[q.b]} leaves ${ML.NUM_WORDS[q.n]}!` : q.kind === "findnum" ? `That's ${ML.NUM_WORDS[q.n]}!` : `${ML.NUM_WORDS[q.n]} ${q.n === 1 ? q.item[2] : q.item[1]}!`;
+      return correct(extra);
+    }
+    G.tries++; btn.classList.add("wrong"); sfx("wrong"); setTimeout(() => btn.classList.remove("wrong"), 500);
+    if (q.kind === "findnum") { await say(`That's ${ML.NUM_WORDS[n]}. Find ${ML.NUM_WORDS[q.n]}!`); if (G.tries >= 2) app.querySelector(`.choice[data-n="${q.n}"]`).classList.add("right"); return; }
+    G.busy = true;
+    if (q.kind === "take") { await say("Let's count the ones that are left!"); await countTogether(".thing:not(.gone)"); }
+    else await countTogether();
+    await say(`${ML.NUM_WORDS[q.n]}! Tap ${ML.NUM_WORDS[q.n]}.`); G.busy = false;
+  }
+  async function answerPick(btn, ok, after) {
+    if (G.done) return;
+    if (ok) { btn.classList.add("right"); app.querySelectorAll(".choice").forEach(b => b !== btn && b.classList.add("dim")); await correct(null, after); return; }
+    G.tries++; btn.classList.add("wrong"); sfx("wrong"); setTimeout(() => btn.classList.remove("wrong"), 500);
+    const q = G.q; await say(q.kind === "letter" ? `That's ${btn.dataset.l.toUpperCase()}. Try again!` : "Oops! Look at the first letter. Try again!");
+    if (G.tries >= 2) { const t = app.querySelector(q.kind === "letter" ? `.choice[data-l="${q.target}"]` : `.choice[data-w="${q.word}"]`); t.style.boxShadow = "0 0 0 8px #ffd23f, 0 8px 0 #c8b8ff"; }
+  }
+  async function correct(extra, after) {
+    if (G.done) return; G.done = true; hush(); const g = G;
+    const first = G.tries === 0; G.score += first ? 1 : .5; G.marks[G.i] = first ? "ok" : "half"; S.stars += first ? 2 : 1; save();
+    sfx("right"); cheer(ML.pick(CHEERS)); confetti(first ? 90 : 40);
+    await say(ML.pick(PRAISE) + (extra ? " " + extra : ""));
+    if (screen !== "game" || G !== g) return;
+    if (after) await after();
+    await wait(500); if (screen !== "game" || G !== g) return; G.i++; nextQ();
+  }
+
+  function bindGive() {
+    const q = G.q, basket = $("#basket"), bc = $("#bcount"); let inB = 0;
+    app.querySelectorAll("#field .thing").forEach(t => t.onclick = () => {
+      if (G.done) return; basket.appendChild(t); inB++; bc.textContent = inB; sfx("pop"); say(ML.NUM_WORDS[inB] || String(inB), { rate: 1.05 });
+      t.onclick = () => { if (G.done) return; $("#field").appendChild(t); inB--; bc.textContent = inB; sfx("tap"); say(`Back out! Now ${ML.NUM_WORDS[inB]}.`); bindGive.rebind(); };
+    });
+    bindGive.rebind = () => { app.querySelectorAll("#field .thing").forEach(t => t.onclick = () => { if (G.done) return; basket.appendChild(t); inB++; bc.textContent = inB; sfx("pop"); say(ML.NUM_WORDS[inB], { rate: 1.05 }); t.onclick = () => { if (G.done) return; $("#field").appendChild(t); inB--; bc.textContent = inB; sfx("tap"); say(`Now ${ML.NUM_WORDS[inB]}.`); bindGive.rebind(); }; }); };
+    $("#done").onclick = async () => {
+      if (G.done) return;
+      if (inB === q.n) return correct(`${ML.NUM_WORDS[q.n]} in the basket!`);
+      G.tries++; sfx("wrong");
+      await say(`Let's count the basket.`); const ts = [...basket.querySelectorAll(".thing")];
+      for (let i = 0; i < ts.length; i++) { ts[i].classList.add("glow"); await say(ML.NUM_WORDS[i + 1], { rate: 1 }); ts[i].classList.remove("glow"); }
+      await say(inB > q.n ? `That's ${ML.NUM_WORDS[inB]}. Too many! We need ${ML.NUM_WORDS[q.n]}. Take some out.` : `That's ${ML.NUM_WORDS[inB]}. We need ${ML.NUM_WORDS[q.n]}. Put more in!`);
+    };
+  }
+
+  /* ---------- talking: speech recognition ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, micBroken = false;
+  const listenable = () => !!SR && S.settings.mic && !micBroken;
+  function stopListen() { if (rec) { try { rec.abort(); } catch (e) { /* ignore */ } rec = null; } const m = $("#mic"); if (m) m.classList.remove("on"); }
+  function bindTalk() {
+    const q = G.q;
+    $("#hint").onclick = async () => { sfx("tap"); G.tries++; const first = q.word[0].toUpperCase(); await say(`It starts with the letter ${first}. ${q.word.slice(0, 1)}... ${q.word}!`); await say(`Now you say it! ${q.word}!`); };
+    const said = $("#said"); if (said) said.onclick = () => revealTalk(true);
+    const mic = $("#mic"); if (!mic) return;
+    mic.onclick = () => { if (G.done) return; if (rec) { stopListen(); return; } hush(); setTimeout(listen, 150); };
+  }
+  function listen() {
+    const q = G.q, mic = $("#mic"), heard = $("#heard");
+    try { rec = new SR(); } catch (e) { micBroken = true; drawGame(); return; }
+    rec.lang = "en-AU"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+    let got = false, lastHeard = ""; mic.classList.add("on"); heard.textContent = "I'm listening… 👂"; sfx("tap");
+    rec.onresult = e => {
+      const alts = []; for (let i = 0; i < e.results.length; i++) for (let j = 0; j < e.results[i].length; j++) alts.push(e.results[i][j].transcript);
+      lastHeard = alts[0] || lastHeard; heard.textContent = `I heard: “${lastHeard.trim()}”`;
+      if (!got && ML.heardMatch(alts, q.word, q.alts)) { got = true; stopListen(); revealTalk(false); }
+    };
+    rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") { micBroken = true; stopListen(); say("I can't hear you right now. Say it out loud, then tap the pink button!"); drawGame(); } };
+    rec.onend = async () => {
+      if (G.done || got) return; stopListen(); if (!G.q || G.q !== q) return;
+      G.tries++; sfx("wrong");
+      if (G.tries >= 3) { revealTalk(true); return; }
+      heard.textContent = lastHeard ? `I heard “${lastHeard.trim()}”. Try again!` : "I didn't hear anything. Tap and say it loud!";
+      await say(lastHeard ? "Hmm, not quite! Try again!" : "Tap the microphone and say it nice and loud!");
+    };
+    try { rec.start(); } catch (e) { micBroken = true; drawGame(); }
+  }
+  async function revealTalk(helped) {
+    if (G.done) return; const q = G.q;
+    S.talked[q.word] = (S.talked[q.word] || 0) + 1;
+    if (S.settings.showWords) $("#reveal").innerHTML = q.word.split("").map((c, i) => `<span style="animation-delay:${i * .12}s">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+    if (helped && G.tries >= 3) { G.done = false; await say(`It's a ${q.word}! Can you say ${q.word}?`); G.tries = 3; }
+    await correct(`It's a ${q.word}!`, S.settings.showWords ? async () => { await say(`${q.word.replace(/ /g, "")}. ${q.word.replace(/ /g, "").split("").join(", ")}.`); } : null);
+  }
+
+  /* ---------- spelling ---------- */
+  function bindSpell() {
+    const q = G.q, slots = [...app.querySelectorAll(".slot")]; let pos = 0;
+    app.querySelectorAll(".ltile").forEach(b => b.onclick = async () => {
+      if (G.done || b.classList.contains("used")) return; const c = b.textContent;
+      if (c === q.word[pos]) {
+        b.classList.add("used"); slots[pos].innerHTML = c; slots[pos].classList.add("filled"); sfx("pop"); say(c, { rate: 1.05 }); pos++;
+        if (pos === q.word.length) { await wait(500); correct(`${q.word.split("").join(", ")}. ${q.word}!`); }
+      } else { G.tries++; b.classList.add("wrong"); sfx("wrong"); setTimeout(() => b.classList.remove("wrong"), 500); say(`Not ${c}. We need ${q.word[pos]}.`); }
+    });
+  }
+
+  /* ---------- tracing ---------- */
+  function bindTrace() {
+    const q = G.q, c = $("#tcv"), ctx = c.getContext("2d"), dpr = devicePixelRatio || 1;
+    const W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
+    const size = Math.min(H * .86, W * (q.glyph.length > 1 ? .5 : .8));
+    const font = `700 ${size}px Andika, Fredoka, "Arial Rounded MT Bold", sans-serif`;
+    // mask of the glyph
+    const m = document.createElement("canvas"); m.width = W; m.height = H; const mx = m.getContext("2d");
+    mx.font = font; mx.textAlign = "center"; mx.textBaseline = "middle"; mx.fillStyle = "#000"; mx.fillText(q.glyph, W / 2, H / 2 + size * .04);
+    const md = mx.getImageData(0, 0, W, H).data, step = 7, targets = [];
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (md[(y * W + x) * 4 + 3] > 128) targets.push([x, y]);
+    const hit = new Uint8Array(targets.length); let inside = 0, outside = 0;
+    const brush = Math.max(26, size * .11);
+    function base() {
+      ctx.clearRect(0, 0, W, H); ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#efe9ff"; ctx.fillText(q.glyph, W / 2, H / 2 + size * .04);
+      ctx.setLineDash([10, 12]); ctx.lineWidth = 4; ctx.strokeStyle = "#b9a6ff"; ctx.strokeText(q.glyph, W / 2, H / 2 + size * .04); ctx.setLineDash([]);
+    }
+    base();
+    const cols = ["#ff5fa2", "#ff9f1c", "#ffd23f", "#06d6a0", "#3a86ff", "#7b5cff"]; let hue = 0, last = null, drawing = false;
+    const mark = (x, y) => {
+      let any = false; const r2 = (brush * .62) ** 2;
+      for (let i = 0; i < targets.length; i++) { const dx = targets[i][0] - x, dy = targets[i][1] - y; if (dx * dx + dy * dy < r2) { if (!hit[i]) hit[i] = 1; any = true; } }
+      if (any) inside++; else outside++;
+      const cov = hit.reduce((a, b) => a + b, 0) / targets.length; $("#meter").style.width = Math.min(100, cov / .8 * 100) + "%"; return cov;
+    };
+    const pt = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    c.onpointerdown = e => { if (G.done) return; e.preventDefault(); c.setPointerCapture(e.pointerId); drawing = true; last = pt(e); mark(...last); };
+    c.onpointermove = e => {
+      if (!drawing || G.done) return; const p = pt(e);
+      ctx.strokeStyle = cols[Math.floor(hue / 12) % cols.length]; hue++; ctx.lineWidth = brush; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke();
+      const d = Math.hypot(p[0] - last[0], p[1] - last[1]), n = Math.max(1, Math.ceil(d / 8));
+      for (let i = 1; i <= n; i++) mark(last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n);
+      last = p;
+    };
+    c.onpointerup = c.onpointercancel = async () => {
+      if (!drawing) return; drawing = false;
+      const cov = hit.reduce((a, b) => a + b, 0) / targets.length, messy = outside / Math.max(1, inside + outside);
+      if (cov >= .8 && messy < .5) { S.traced[q.glyph] = (S.traced[q.glyph] || 0) + 1; await correct(q.n !== null ? `${ML.NUM_WORDS[q.n]}!` : `${q.glyph.toUpperCase()}! ${ML.letterLine(q.glyph)}!`); }
+      else if (messy > .6 && inside + outside > 40) { G.tries++; say("Oops, stay on the dotted lines! Let's try again."); hit.fill(0); inside = outside = 0; base(); $("#meter").style.width = "0"; }
+    };
+    $("#clear").onclick = () => { sfx("tap"); hit.fill(0); inside = outside = 0; base(); $("#meter").style.width = "0"; };
+  }
+
+  /* ---------- end of round ---------- */
+  function endGame() {
+    const change = ML.finishRound(S, G.act, G.score, G.total);
+    const missing = ML.STICKERS.filter(s => !S.stickers.includes(s)); const stk = missing.length ? ML.pick(missing) : ML.pick(ML.STICKERS);
+    const isNew = !S.stickers.includes(stk); if (isNew) S.stickers.push(stk); save();
+    const stars = G.score >= G.total - .5 ? 3 : G.score >= G.total / 2 ? 2 : 1;
+    sfx("fanfare"); confetti(200);
+    const m = document.createElement("div"); m.className = "modal";
+    m.innerHTML = `<div class="box"><div style="font-size:clamp(28px,4vw,40px);font-weight:700">${isNew ? "You got a new sticker!" : "Another sticker!"}</div><div class="sticker-big">${stk}</div><div class="stars">${"⭐".repeat(stars)}</div>
+      ${change > 0 ? `<div style="font-size:24px;font-weight:700;color:var(--purple)">🚀 Level up! Now it gets a bit trickier.</div>` : ""}
+      <div class="row"><button class="btn go" id="more">▶ Play again</button><button class="btn" id="tohome">🏠 Home</button></div></div>`;
+    document.body.appendChild(m);
+    say(`Well done ${S.name}! You won a ${ML.STICKER_NAMES[stk] || "sticker"} sticker!${change > 0 ? " And you went up a level!" : ""}`);
+    m.querySelector("#more").onclick = () => { m.remove(); sfx("tap"); startGame(G.act); };
+    m.querySelector("#tohome").onclick = () => { m.remove(); sfx("tap"); screen = "home"; render(); };
+  }
+
+  /* ---------- stickers ---------- */
+  function renderStickers() {
+    app.innerHTML = topbar(`<button class="iconbtn" id="home">🏠</button><div class="logo">My stickers</div><span class="pill">📒 ${S.stickers.length} / ${ML.STICKERS.length}</span>`) +
+      `<div class="screen"><div class="book">${ML.STICKERS.map(s => S.stickers.includes(s) ? `<button class="stk" data-s="${s}">${s}</button>` : `<div class="stk empty">?</div>`).join("")}</div></div>`;
+    $("#home").onclick = () => { sfx("tap"); screen = "home"; render(); };
+    app.querySelectorAll(".stk[data-s]").forEach(b => b.onclick = () => { sfx("pop"); b.animate([{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(10deg)" }, { transform: "scale(1)" }], 500); say(ML.STICKER_NAMES[b.dataset.s] || ""); });
+    say(S.stickers.length ? `You have ${S.stickers.length} stickers! Tap one!` : "Play a game to win your first sticker!");
+  }
+
+  /* ---------- grown-ups ---------- */
+  function renderParents() {
+    const sw = (id, on) => `<button class="sw" id="${id}" role="switch" aria-checked="${!!on}"></button>`;
+    const traceGl = set => ML.TRACE_SETS[set].map(g => `<span class="${S.traced[g] ? "y" : ""}">${g}</span>`).join("");
+    const days = Object.keys(S.days).length, talked = Object.keys(S.talked);
+    app.innerHTML = topbar(`<button class="iconbtn" id="home">🏠</button><div class="logo">Grown-ups</div>`) + `<div class="screen"><div class="parents">
+      <section class="card"><h3>How ${esc(S.name)} is going</h3>
+        <p class="muted">⭐ ${S.stars} stars · 📒 ${S.stickers.length} stickers · played on ${days} day${days === 1 ? "" : "s"}</p>
+        ${Object.entries(ML.ACTS).map(([k, a]) => `<div class="lvrow"><b>${a.icon} ${a.name}</b>${a.levels.map((l, i) => `<button class="lvb ${S.skills[k].level === i + 1 ? "on" : ""}" data-k="${k}" data-l="${i + 1}" title="${esc(l)}">${i + 1}</button>`).join("")}<span class="muted">${esc(a.levels[S.skills[k].level - 1])} · ${S.skills[k].plays} rounds</span></div>`).join("")}
+        <p class="muted">Levels go up by themselves after two great rounds in a row (and down after two hard ones). Tap a number to change it.</p></section>
+      <section class="card"><h3>Tracing done</h3><div class="gl">${traceGl(1)}</div><div class="gl">${traceGl(2)}</div><div class="gl">${traceGl(3)}</div></section>
+      <section class="card"><h3>Words she has said</h3><p class="muted">${talked.length ? talked.map(esc).join(", ") : "None yet."}</p></section>
+      <section class="card"><h3>Settings</h3>
+        <label class="muted">Name<input id="nm" value="${esc(S.name)}"></label>
+        <div class="tog">🎤 Use the microphone for "What is it?" ${sw("tMic", S.settings.mic)}</div>
+        <p class="muted">${SR ? "This device supports speech recognition. The first time, the iPad asks for microphone permission. Tap Allow." : "This browser can't recognise speech, so \"What is it?\" uses an \"I said it!\" button instead."}</p>
+        <div class="tog">🔤 Show the word after answering ${sw("tWords", S.settings.showWords)}</div>
+        <div class="tog">🔔 Sound effects ${sw("tSound", S.settings.sound)}</div>
+        <div class="tog">🔓 Unlock Adding now (otherwise unlocks at Counting level 3) ${sw("tUnlock", S.settings.unlockAll)}</div>
+        <label class="muted">Voice<select id="vp"></select></label>
+        <div class="row" style="justify-content:flex-start"><button class="btn small" id="testV">🔊 Test voice</button><button class="btn small" id="saveNm">Save name</button></div>
+      </section>
+      <section class="card"><h3>Backup</h3>
+        <p class="muted">Progress is saved on this device only. Save a backup file now and then, and use it to move to a new iPad (Grown-ups → Restore from file).</p>
+        <div class="row" style="justify-content:flex-start"><button class="btn small" id="bkSave">💾 Save backup file</button><button class="btn small" id="bkLoadB">📂 Restore from file</button><input type="file" id="bkLoad" accept=".json,application/json,text/plain" hidden>
+        <span class="muted">${S.lastBackup ? "Last backup: " + new Date(S.lastBackup).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "No backup yet"}</span></div>
+        <div class="row" style="justify-content:flex-start"><button class="btn small" id="reset" style="color:var(--red)">Reset all progress</button></div>
+      </section>
+      <p class="muted" style="text-align:center">${APP_VERSION}</p></div></div>`;
+    $("#home").onclick = () => { screen = "home"; render(); };
+    app.querySelectorAll(".lvb").forEach(b => b.onclick = () => { S.skills[b.dataset.k].level = +b.dataset.l; S.skills[b.dataset.k].rounds = []; save(); renderParents(); });
+    const tog = (id, k) => { $(id).onclick = () => { S.settings[k] = !S.settings[k]; if (k === "mic") micBroken = false; save(); $(id).setAttribute("aria-checked", S.settings[k]); }; };
+    tog("#tMic", "mic"); tog("#tWords", "showWords"); tog("#tSound", "sound"); tog("#tUnlock", "unlockAll");
+    const vp = $("#vp"), fill = () => { const vs = voices(); vp.innerHTML = `<option value="__system" ${S.settings.voiceName === "__system" ? "selected" : ""}>iPad default voice</option>` + vs.map(v => `<option value="${esc(v.name)}" ${voice && v.name === voice.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})${/premium|enhanced/i.test(v.name + v.voiceURI) ? " ★" : ""}</option>`).join(""); };
+    fill(); if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", fill);
+    vp.onchange = () => { S.settings.voiceName = vp.value; save(); pickVoice(); say(`Hi ${S.name}! How many apples? One, two, three!`); };
+    $("#testV").onclick = () => { audio(); say(`Hi ${S.name}! What is this? It's a horse!`); };
+    $("#saveNm").onclick = () => { S.name = $("#nm").value.trim() || "Mila"; save(); renderParents(); };
+    $("#bkSave").onclick = async () => {
+      S.lastBackup = Date.now(); save(); const d = new Date();
+      const name = `${S.name.toLowerCase()}-learning-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
+      const file = new File([JSON.stringify({ app: "mila-learning", saved: d.toISOString(), data: S })], name, { type: "application/json" });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Learning Land backup" }); renderParents(); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); renderParents();
+    };
+    $("#bkLoadB").onclick = () => $("#bkLoad").click();
+    $("#bkLoad").onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; f.text().then(t => {
+      let o = null; try { o = JSON.parse(t); if (o && o.app === "mila-learning") o = o.data; } catch (er) { o = null; }
+      if (!o || o.v !== 1 || !o.skills) { alertBox("That file isn't a Learning Land backup."); return; }
+      confirmBox(`Replace everything on this device with the backup (${o.stars} stars, ${o.stickers.length} stickers)?`, () => { S = o; save(); renderParents(); });
+    }); e.target.value = ""; };
+    $("#reset").onclick = () => confirmBox("Reset all stars, stickers and levels? This can't be undone without a backup file.", () => { const keep = S.settings, nm = S.name; S = ML.newState(nm); S.settings = keep; save(); renderParents(); });
+  }
+  function alertBox(msg) { const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="box"><p style="font-size:20px">${esc(msg)}</p><button class="btn">OK</button></div>`; document.body.appendChild(m); m.querySelector("button").onclick = () => m.remove(); }
+  function confirmBox(msg, yes) { const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="box"><p style="font-size:20px">${esc(msg)}</p><div class="row"><button class="btn pink" id="y">Yes</button><button class="btn" id="n">Cancel</button></div></div>`; document.body.appendChild(m); m.querySelector("#y").onclick = () => { m.remove(); yes(); }; m.querySelector("#n").onclick = () => m.remove(); }
+
+  /* ---------- global taps ---------- */
+  app.addEventListener("click", e => {
+    if (screen !== "home") return;
+    const t = e.target.closest("[data-act]"); if (t) { audio(); sfx("tap"); startGame(t.dataset.act); return; }
+    if (e.target.closest("[data-stickers]")) { audio(); sfx("tap"); screen = "stickers"; render(); return; }
+    if (e.target.closest("[data-surprise]")) { audio(); sfx("tap"); const opts = Object.keys(ML.ACTS).filter(k => !locked(k)); startGame(ML.pick(opts)); return; }
+    if (e.target.closest(".mascot") || e.target.closest("#hi")) { sfx("pop"); say(`Hi ${S.name}! I'm Sparkle the unicorn! Tap a picture to play!`); }
+  });
+  $("#start").onclick = () => {
+    audio(); sfx("fanfare"); $("#splash").remove(); render();
+    say(`Hi ${S.name}! Welcome to your Learning Land! What shall we play today?`);
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { hush(); stopListen(); } });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  window.__mila = { get S() { return S; }, get G() { return G; } };
+})();
+</script>
+</body>
+</html>

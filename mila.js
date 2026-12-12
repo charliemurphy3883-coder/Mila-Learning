@@ -83,7 +83,7 @@
     if (level <= 3) {
       const hi = [3, 5, 10][level - 1], lo = level === 3 ? 3 : 1, n = lo + rnd(hi - lo + 1);
       return { kind: "count", item: it, n, choices: choicesAround(n, 3, 1, hi), dots: level <= 2,
-        say: `How many ${n === 1 ? it[2] : it[1]}? Tap them to count!`, sayShort: `How many ${it[1]}?` };
+        say: `How many ${it[1]}? Tap them to count!`, sayShort: `How many ${it[1]}?` };
     }
     if (level === 4) {
       const n = 2 + rnd(7), total = Math.min(10, n + 2 + rnd(3));

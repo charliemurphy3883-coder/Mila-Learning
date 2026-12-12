@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400..700&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#ff5fa2;--purple:#7b5cff;--blue:#3a86ff;--teal:#2ec4b6;--green:#06d6a0;--yellow:#ffd23f;--orange:#ff9f1c;--red:#ef476f;--ink:#2b1650;--card:#fff;
-  --font:"Fredoka","Arial Rounded MT Bold","Avenir Next",system-ui,sans-serif;--letters:"Andika","Fredoka",system-ui,sans-serif;}
+  --font:"Edu NSW ACT Foundation","Arial Rounded MT Bold","Avenir Next",system-ui,sans-serif;--letters:"Edu NSW ACT Foundation",system-ui,sans-serif;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font-family:var(--font);color:var(--ink);background:linear-gradient(135deg,#ffd6ec,#e3d9ff 35%,#cdf3ff 70%,#fff3c4);background-size:300% 300%;animation:bg 18s ease infinite}
@@ -164,7 +164,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v1.0 · 12 Dec";
+  const APP_VERSION = "v1.1 · 12 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -441,10 +441,12 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
 
   /* ---------- tracing ---------- */
   function bindTrace() {
+    const q0 = G.q;
+    if (document.fonts && !bindTrace.ready) { document.fonts.load(`600 100px "Edu NSW ACT Foundation"`, q0.glyph).then(() => { bindTrace.ready = true; if (G && G.q === q0 && screen === "game") bindTrace(); }).catch(() => { bindTrace.ready = true; bindTrace(); }); return; }
     const q = G.q, c = $("#tcv"), ctx = c.getContext("2d"), dpr = devicePixelRatio || 1;
     const W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
     const size = Math.min(H * .86, W * (q.glyph.length > 1 ? .5 : .8));
-    const font = `700 ${size}px Andika, Fredoka, "Arial Rounded MT Bold", sans-serif`;
+    const font = `600 ${size}px "Edu NSW ACT Foundation", "Arial Rounded MT Bold", sans-serif`;
     // mask of the glyph
     const m = document.createElement("canvas"); m.width = W; m.height = H; const mx = m.getContext("2d");
     mx.font = font; mx.textAlign = "center"; mx.textBaseline = "middle"; mx.fillStyle = "#000"; mx.fillText(q.glyph, W / 2, H / 2 + size * .04);

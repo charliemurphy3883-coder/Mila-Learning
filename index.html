@@ -164,7 +164,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v1.4 · 12 Dec";
+  const APP_VERSION = "v1.5 · 12 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -172,6 +172,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
   let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
   if (!S || S.v !== 1) S = ML.newState("Mila");
   Object.keys(ML.ACTS).forEach(k => { if (!S.skills[k]) S.skills[k] = { level: 1, rounds: [], plays: 0 }; });
+  if (!S.countV2) { S.countV2 = 1; if (S.skills.count.level > 1) S.skills.count.level--; } // counting now starts at 1 to 5
   S.settings = Object.assign({ voiceName: "", mic: true, sound: true, showWords: true, unlockAll: false }, S.settings || {});
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
   $("#ver").textContent = APP_VERSION;
@@ -246,7 +247,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
   const PRAISE = ["Yay! Well done!", "Woohoo! You did it!", "Super star!", "Amazing!", "Brilliant!", "Hooray!", "Great job, Mila!", "You're so clever!"];
   const CHEERS = ["🌟", "🎉", "💖", "⭐", "🥳", "🌈"];
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-  const locked = k => k === "maths" && !S.settings.unlockAll && S.skills.count.level < 3;
+  const locked = k => k === "maths" && !S.settings.unlockAll && S.skills.count.level < 2;
 
   function topbar(inner) { return `<div class="top">${inner}</div>`; }
   function render() {
@@ -557,7 +558,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
         <p class="muted">${SR ? "This device supports speech recognition. The first time, the iPad asks for microphone permission. Tap Allow." : "This browser can't recognise speech, so \"What is it?\" uses an \"I said it!\" button instead."}</p>
         <div class="tog">🔤 Show the word after answering ${sw("tWords", S.settings.showWords)}</div>
         <div class="tog">🔔 Sound effects ${sw("tSound", S.settings.sound)}</div>
-        <div class="tog">🔓 Unlock Adding now (otherwise unlocks at Counting level 3) ${sw("tUnlock", S.settings.unlockAll)}</div>
+        <div class="tog">🔓 Unlock Adding now (otherwise unlocks at Counting level 2) ${sw("tUnlock", S.settings.unlockAll)}</div>
         <label class="muted">Voice (if a voice is silent, it isn't downloaded on this iPad. Pick another or use the default)<select id="vp"></select></label>
         <div class="row" style="justify-content:flex-start"><button class="btn small" id="testV">🔊 Test voice</button><button class="btn small" id="saveNm">Save name</button></div>
       </section>

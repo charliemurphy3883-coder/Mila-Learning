@@ -7,7 +7,7 @@ A bright, talking learning app for a 4-year-old. Everything is spoken aloud, so 
 - **Letters**: find the letter, small letters, big & small, first sounds.
 - **Words**: match the word to the picture, then spell it with letter tiles.
 - **Tracing**: trace numbers, BIG letters and small letters with a rainbow brush.
-- **Adding**: add and take away with pictures (unlocks at Counting level 3).
+- **Adding**: add and take away with pictures (unlocks at Counting level 2).
 - **Stickers**: every round of 5 wins a sticker for her sticker book.
 
 Grown-ups: press and hold ⚙️ for 2 seconds. Levels, voice, microphone, backup file.

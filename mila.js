@@ -57,7 +57,7 @@
     ["bear", "🐻"], ["ship", "🚢"], ["milk", "🥛"], ["kite", "🪁"], ["lion", "🦁"], ["boat", "⛵"]];
 
   const ACTS = {
-    count: { name: "Counting", icon: "🔢", color: "#ff5fa2", max: 5, levels: ["1 to 3", "1 to 5", "1 to 10", "Give me some", "Find the number"] },
+    count: { name: "Counting", icon: "🔢", color: "#ff5fa2", max: 4, levels: ["1 to 5", "Up to 10", "Give me some", "Find the number"] },
     talk: { name: "What is it?", icon: "🦁", color: "#ff9f1c", max: 5, levels: ["Farm & pets", "Fruit & treats", "Wild animals", "Things around us", "Tricky ones"] },
     letters: { name: "Letters", icon: "🔤", color: "#2ec4b6", max: 5, levels: ["Find A to M", "Find A to Z", "Small letters", "Big & small", "First sounds"] },
     words: { name: "Words", icon: "📖", color: "#7b5cff", max: 4, levels: ["Match the word", "Spell (with help)", "Spell it", "Longer words"] },
@@ -80,12 +80,12 @@
   }
   function makeCount(level) {
     const it = pick(COUNTABLES);
-    if (level <= 3) {
-      const hi = [3, 5, 10][level - 1], lo = level === 3 ? 3 : 1, n = lo + rnd(hi - lo + 1);
-      return { kind: "count", item: it, n, choices: choicesAround(n, 3, 1, hi), dots: level <= 2,
+    if (level <= 2) {
+      const hi = [5, 10][level - 1], lo = level === 2 ? 3 : 1, n = lo + rnd(hi - lo + 1);
+      return { kind: "count", item: it, n, choices: choicesAround(n, 3, 1, hi), dots: level === 1,
         say: `How many ${it[1]}? Tap them to count!`, sayShort: `How many ${it[1]}?` };
     }
-    if (level === 4) {
+    if (level === 3) {
       const n = 2 + rnd(7), total = Math.min(10, n + 2 + rnd(3));
       return { kind: "give", item: it, n, total, say: `Put ${NUM_WORDS[n]} ${n === 1 ? it[2] : it[1]} in the basket!`, sayShort: `Put ${NUM_WORDS[n]} in the basket.` };
     }

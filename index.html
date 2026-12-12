@@ -77,7 +77,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .choice.wrong{animation:shake .45s;background:#ffe3ea}
 .choice.dim{opacity:.35}
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.big-pic{font-size:clamp(130px,24vh,230px);line-height:1;filter:drop-shadow(0 8px 4px rgba(0,0,0,.15));animation:bob 2.6s ease-in-out infinite}
+.big-pic{font-size:clamp(80px,38vh,360px);line-height:1;filter:drop-shadow(0 8px 4px rgba(0,0,0,.15));animation:bob 2.6s ease-in-out infinite}
 .big-letter{font-family:var(--letters);font-size:clamp(110px,20vh,200px);font-weight:700;line-height:1;color:var(--purple);text-shadow:0 6px 0 rgba(123,92,255,.2)}
 .row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
 .mic{width:clamp(110px,16vw,150px);height:clamp(110px,16vw,150px);border-radius:50%;background:linear-gradient(145deg,#ff5fa2,#ff9f1c);color:#fff;font-size:clamp(54px,8vw,72px);box-shadow:0 10px 0 #d63f80;position:relative}
@@ -116,7 +116,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .tracebox{flex:1;min-width:0;min-height:0;position:relative;background:#fff;border-radius:34px;box-shadow:0 8px 0 rgba(43,22,80,.1)}
 .tracecv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .traceside{display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;width:clamp(90px,14vw,160px)}
-.traceside .pic{font-size:clamp(70px,10vw,120px)}
+.traceside .pic{font-size:clamp(90px,14vw,180px);animation:bob 2.6s ease-in-out infinite}
 .meter{width:100%;height:22px;border-radius:999px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(43,22,80,.12)}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#ff5fa2,#ffd23f,#06d6a0);width:0;transition:width .2s}
 @media (orientation:portrait){.tracewrap{flex-direction:column}.traceside{width:100%;flex-direction:row}}
@@ -134,6 +134,29 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .book{flex:1;min-height:0;overflow:auto;background:rgba(255,255,255,.7);border-radius:34px;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;align-content:start}
 .stk{aspect-ratio:1;border-radius:26px;background:#fff;font-size:clamp(56px,8vw,76px);display:grid;place-items:center;box-shadow:0 6px 0 rgba(43,22,80,.1)}
 .stk.empty{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 4px rgba(43,22,80,.08);font-size:36px;color:#c9bfe0}
+/* sticker play */
+.sheetwrap{flex:1;min-height:0;display:flex;gap:12px}
+@media (orientation:portrait){.sheetwrap{flex-direction:column}}
+.sheet{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden;border-radius:30px;box-shadow:0 8px 0 rgba(43,22,80,.12),inset 0 0 0 6px rgba(255,255,255,.7);touch-action:none}
+.sheet.bg0{background:#fffdf7}
+.sheet.bg1{background:linear-gradient(#bfe9ff 0 60%,#8fdc6a 60%)}
+.sheet.bg2{background:linear-gradient(#bff1ff,#3aa0e0)}
+.sheet.bg3{background:radial-gradient(circle at 20% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 70% 20%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 45% 70%,#fff 0 1px,transparent 1.5px),linear-gradient(#1d1b4b,#4b2a86);background-size:120px 120px,170px 170px,90px 90px,100% 100%}
+.sheet.bg4{background:radial-gradient(circle,#ffc2e0 0 5px,transparent 6px) 0 0/44px 44px,#ffe8f3}
+.sheet.bg5{background:linear-gradient(#ffe7a8 0 18%,#bfe9ff 18% 62%,#f3d28b 62%)}
+.placed{position:absolute;left:0;top:0;line-height:1;transform-origin:center;touch-action:none;cursor:grab;
+  filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 4px 3px rgba(0,0,0,.22))}
+.placed.sel{outline:4px dashed rgba(123,92,255,.6);outline-offset:6px;border-radius:18px}
+.placed.lift{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 16px 10px rgba(0,0,0,.28))}
+.tray{flex:none;background:rgba(255,255,255,.75);border-radius:30px;padding:10px;display:grid;gap:8px;overflow:auto}
+@media (orientation:landscape){.tray{width:clamp(150px,19vw,230px);grid-template-columns:1fr 1fr;align-content:start;overflow-y:auto;overflow-x:hidden}.tray .tk{touch-action:pan-y}}
+@media (orientation:portrait){.tray{height:clamp(104px,14vh,140px);grid-auto-flow:column;grid-auto-columns:clamp(84px,12vh,118px);overflow-x:auto;overflow-y:hidden}.tray .tk{touch-action:pan-x}}
+.tk{aspect-ratio:1;border-radius:22px;background:#fff;font-size:clamp(44px,6vh,64px);display:grid;place-items:center;box-shadow:0 5px 0 rgba(43,22,80,.1)}
+.ghost-stk{position:fixed;left:0;top:0;z-index:80;pointer-events:none;line-height:1;transform:translate(-50%,-50%) scale(1.15);
+  filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 16px 10px rgba(0,0,0,.3))}
+.selbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:999px;box-shadow:0 6px 0 rgba(43,22,80,.12);z-index:5}
+.selbar button{width:58px;height:58px;border-radius:50%;background:#f3efff;font-size:28px;font-weight:700}
+.playbtn{background:linear-gradient(90deg,#ff5fa2,#7b5cff);color:#fff;border-radius:26px;padding:16px 22px;font-size:clamp(24px,3.4vw,34px);font-weight:700;box-shadow:0 7px 0 rgba(43,22,80,.18)}
 /* grown-ups */
 .parents{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:20px;-webkit-user-select:text;user-select:text}
 .card{background:#fff;border-radius:26px;padding:18px 20px;box-shadow:0 6px 0 rgba(43,22,80,.08);display:flex;flex-direction:column;gap:10px}
@@ -166,7 +189,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v1.6 · 13 Dec";
+  const APP_VERSION = "v1.7 · 13 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -255,7 +278,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
   function topbar(inner) { return `<div class="top">${inner}</div>`; }
   function render() {
     hush(); stopListen();
-    if (screen === "home") renderHome(); else if (screen === "stickers") renderStickers(); else if (screen === "parents") renderParents();
+    if (screen === "home") renderHome(); else if (screen === "stickers") renderStickers(); else if (screen === "sheet") renderSheet(); else if (screen === "parents") renderParents();
   }
   function renderHome() {
     const order = ["count", "talk", "letters", "words", "trace", "maths"];
@@ -283,10 +306,18 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     S.days[today()] = (S.days[today()] || 0) + 1; save();
     screen = "game"; nextQ();
   }
+  // how far back to avoid repeats: most of the pool, so a new round brings new things
+  function poolMemory(act, lvl) {
+    const n = act === "talk" ? ML.TALK[lvl].length : act === "letters" ? (lvl === 1 ? 13 : 26) : act === "words" ? (lvl === 4 ? ML.WORDS4.length : ML.WORDS3.length)
+      : act === "count" ? (lvl === 4 ? 11 : ML.COUNTABLES.length) : act === "maths" ? 20 : 10;
+    return Math.max(3, Math.floor(n * 0.7));
+  }
   function nextQ() {
     if (G.i >= G.total) return endGame();
-    G.q = ML.make(G.act, G.lvl, { recent: G.recent, traced: S.traced }); G.tries = 0; G.done = false;
-    if (G.q.word) G.recent.push(G.q.word);
+    S.recent = S.recent || {}; const rec = S.recent[G.act] = S.recent[G.act] || [];
+    const prev = G.q && G.i > 0 ? G.q : null;
+    G.q = ML.make(G.act, G.lvl, { recent: rec.slice(-poolMemory(G.act, G.lvl)), last: prev, traced: S.traced }); G.tries = 0; G.done = false;
+    ML.remember(rec, G.q); save();
     drawGame(); const q0 = G.q; setTimeout(() => { if (screen === "game" && G && G.q === q0) say(q0.say); }, 250);
   }
   function gameBar() {
@@ -305,9 +336,9 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     else if (q.kind === "findnum") body = numChoices(q.choices.slice(0, 4), false);
     else if (q.kind === "talk") body = `<div class="big-pic" id="pic">${q.emoji}</div><div id="reveal" class="word-reveal"></div>
       <div class="row">${listenable() ? `<button class="mic" id="mic" aria-label="Talk">🎤</button>` : `<button class="btn pink" id="said">🗣️ I said it!</button>`}<button class="btn" id="hint">💡 Help</button></div><div class="heard" id="heard">${listenable() ? "" : "Say it out loud, then tap the pink button!"}</div>`;
-    else if (q.kind === "letter") body = `${q.show ? `<div class="big-letter">${q.show}</div>` : q.pic ? `<div class="big-pic" style="font-size:clamp(90px,16vh,150px)">${q.pic}</div>` : ""}<div class="choices">${q.choices.map(c => `<button class="choice letter" data-l="${c}">${c}</button>`).join("")}</div>`;
+    else if (q.kind === "letter") body = `${q.show ? `<div class="big-letter">${q.show}</div>` : q.pic ? `<div class="big-pic" style="font-size:clamp(70px,34vh,320px)">${q.pic}</div>` : ""}<div class="choices">${q.choices.map(c => `<button class="choice letter" data-l="${c}">${c}</button>`).join("")}</div>`;
     else if (q.kind === "wordmatch") body = `<div class="big-pic">${q.emoji}</div><div class="choices">${q.choices.map(w => `<button class="choice word" data-w="${w}">${w}</button>`).join("")}</div>`;
-    else if (q.kind === "spell") body = `<div class="big-pic" style="font-size:clamp(100px,18vh,170px)">${q.emoji}</div><div class="slots" id="slots">${q.word.split("").map(c => `<div class="slot">${q.guide ? `<span class="ghost">${c}</span>` : ""}</div>`).join("")}</div><div class="tilebox">${q.tiles.map((c, i) => `<button class="ltile" data-i="${i}">${c}</button>`).join("")}</div>`;
+    else if (q.kind === "spell") body = `<div class="big-pic" style="font-size:clamp(60px,24vh,250px)">${q.emoji}</div><div class="slots" id="slots">${q.word.split("").map(c => `<div class="slot">${q.guide ? `<span class="ghost">${c}</span>` : ""}</div>`).join("")}</div><div class="tilebox">${q.tiles.map((c, i) => `<button class="ltile" data-i="${i}">${c}</button>`).join("")}</div>`;
     else if (q.kind === "add" || q.kind === "take") {
       body = q.kind === "add"
         ? `<div class="sum"><div class="grp">${things(q.a, q.item[0])}</div><div class="op">+</div><div class="grp">${things(q.b, q.item[0]).replace(/data-t="(\d+)"/g, (m, i) => `data-t="${q.a + +i}"`)}</div></div>${numChoices(q.choices, G.lvl <= 1)}`
@@ -562,18 +593,102 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     const m = document.createElement("div"); m.className = "modal";
     m.innerHTML = `<div class="box"><div style="font-size:clamp(28px,4vw,40px);font-weight:700">${isNew ? "You got a new sticker!" : "Another sticker!"}</div><div class="sticker-big">${stk}</div><div class="stars">${"⭐".repeat(stars)}</div>
       ${change > 0 ? `<div style="font-size:24px;font-weight:700;color:var(--purple)">🚀 Level up! Now it gets a bit trickier.</div>` : ""}
-      <div class="row"><button class="btn go" id="more">▶ Play again</button><button class="btn" id="tohome">🏠 Home</button></div></div>`;
+      <div class="row"><button class="btn go" id="more">▶ Play again</button><button class="btn" id="stickit">🖼️ Stick it!</button><button class="btn" id="tohome">🏠 Home</button></div></div>`;
     document.body.appendChild(m);
     say(`Well done ${S.name}! You won a ${ML.STICKER_NAMES[stk] || "sticker"} sticker!${change > 0 ? " And you went up a level!" : ""}`);
     m.querySelector("#more").onclick = () => { m.remove(); sfx("tap"); startGame(G.act); };
     m.querySelector("#tohome").onclick = () => { m.remove(); sfx("tap"); screen = "home"; render(); };
+    m.querySelector("#stickit").onclick = () => { m.remove(); sfx("tap"); sheetFresh = stk; screen = "sheet"; render(); };
+  }
+
+  /* ---------- sticker play: stick stickers on a page ---------- */
+  const BG_COUNT = 6, BG_NAMES = ["Paper", "Garden", "Sea", "Space", "Pink spots", "Beach"];
+  let sheetFresh = null;
+  function sheetData() {
+    if (!S.sheets || !S.sheets.length) S.sheets = [{ bg: 1, items: [] }];
+    if (S.sheetIdx == null || S.sheetIdx >= S.sheets.length) S.sheetIdx = S.sheets.length - 1;
+    return S.sheets[S.sheetIdx];
+  }
+  function renderSheet() {
+    const P = sheetData(), many = S.sheets.length > 1;
+    const tray = (sheetFresh ? [sheetFresh] : []).concat(S.stickers.slice().reverse().filter(x => x !== sheetFresh));
+    app.innerHTML = topbar(`<button class="iconbtn" id="home" aria-label="Home">🏠</button><button class="iconbtn" id="book" aria-label="Sticker book">📒</button><div class="logo">Sticker play</div>
+      <button class="iconbtn" id="bgbtn" aria-label="Change background">🎨</button>
+      ${many ? `<button class="iconbtn" id="prevp" aria-label="Previous page">◀</button><span class="pill">${S.sheetIdx + 1} / ${S.sheets.length}</span><button class="iconbtn" id="nextp" aria-label="Next page">▶</button>` : ""}
+      <button class="iconbtn" id="newp" aria-label="New page">📄</button>`) +
+      `<div class="screen"><div class="sheetwrap"><div class="sheet bg${P.bg}" id="sheet"></div><div class="tray" id="tray">${tray.map(x => `<button class="tk" data-s="${x}">${x}</button>`).join("")}</div></div></div>`;
+    const sheet = $("#sheet"); let sel = -1;
+    const dim = () => Math.min(sheet.clientWidth, sheet.clientHeight);
+    const place = (el, it) => { el.style.fontSize = (it.z * dim()) + "px"; el.style.transform = `translate(${it.x * sheet.clientWidth}px,${it.y * sheet.clientHeight}px) translate(-50%,-50%) rotate(${it.r}deg)`; };
+    function draw() {
+      sheet.innerHTML = P.items.map((it, i) => `<div class="placed ${i === sel ? "sel" : ""}" data-i="${i}">${it.s}</div>`).join("") +
+        (sel >= 0 ? `<div class="selbar"><button data-do="big" aria-label="Bigger">➕</button><button data-do="small" aria-label="Smaller">➖</button><button data-do="turn" aria-label="Turn">↻</button><button data-do="bin" aria-label="Take off">🗑️</button></div>` : "");
+      sheet.querySelectorAll(".placed").forEach(el => place(el, P.items[+el.dataset.i]));
+      sheet.querySelectorAll(".selbar button").forEach(b => b.onclick = e => {
+        e.stopPropagation(); const it = P.items[sel]; if (!it) return; sfx("tap");
+        if (b.dataset.do === "big") it.z = Math.min(0.6, it.z * 1.25); else if (b.dataset.do === "small") it.z = Math.max(0.07, it.z / 1.25);
+        else if (b.dataset.do === "turn") it.r = (it.r + 20) % 360; else { P.items.splice(sel, 1); sel = -1; sfx("pop"); }
+        save(); draw();
+      });
+    }
+    const overTray = (x, y) => { const r = $("#tray").getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+    const inSheet = (x, y) => { const r = sheet.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? [(x - r.left) / r.width, (y - r.top) / r.height] : null; };
+    function stick(s, fx, fy) {
+      if (P.items.length >= 80) P.items.shift();
+      P.items.push({ s, x: Math.min(.95, Math.max(.05, fx)), y: Math.min(.95, Math.max(.05, fy)), z: 0.17, r: Math.round(Math.random() * 24 - 12) });
+      sel = P.items.length - 1; save(); draw(); sfx("pop");
+      const el = sheet.querySelector(`.placed[data-i="${sel}"]`); if (el) el.animate([{ scale: "1.35" }, { scale: ".9" }, { scale: "1" }], { duration: 320, easing: "ease-out" });
+      if (Math.random() < 0.5) say(ML.STICKER_NAMES[s] || "");
+    }
+    // drag a sticker out of the tray (a tap sticks it somewhere on the page)
+    $("#tray").querySelectorAll(".tk").forEach(b => b.addEventListener("pointerdown", e => {
+      const s = b.dataset.s, sx = e.clientX, sy = e.clientY; let ghost = null, moved = false;
+      const mv = ev => {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+        if (!ghost) { moved = true; ghost = document.createElement("div"); ghost.className = "ghost-stk"; ghost.textContent = s; ghost.style.fontSize = (0.17 * dim()) + "px"; document.body.appendChild(ghost); sfx("tap"); }
+        ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px";
+      };
+      const up = ev => {
+        window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel);
+        if (ghost) { ghost.remove(); const f = inSheet(ev.clientX, ev.clientY); if (f) stick(s, f[0], f[1]); }
+        else if (!moved) stick(s, .2 + Math.random() * .6, .2 + Math.random() * .6);
+      };
+      const cancel = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); if (ghost) ghost.remove(); };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel);
+    }));
+    // move stickers already on the page; drop one back on the tray to take it off
+    sheet.addEventListener("pointerdown", e => {
+      const el = e.target.closest(".placed");
+      if (!el) { if (!e.target.closest(".selbar") && sel >= 0) { sel = -1; draw(); } return; }
+      e.preventDefault(); let i = +el.dataset.i; const it = P.items.splice(i, 1)[0]; P.items.push(it); sel = P.items.length - 1; draw();
+      const node = sheet.querySelector(`.placed[data-i="${sel}"]`); node.classList.add("lift");
+      const r = sheet.getBoundingClientRect(), offx = e.clientX - (r.left + it.x * r.width), offy = e.clientY - (r.top + it.y * r.height);
+      const mv = ev => { it.x = Math.min(1, Math.max(0, (ev.clientX - offx - r.left) / r.width)); it.y = Math.min(1, Math.max(0, (ev.clientY - offy - r.top) / r.height)); place(node, it); };
+      const up = ev => {
+        window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+        node.classList.remove("lift");
+        if (overTray(ev.clientX, ev.clientY)) { P.items.pop(); sel = -1; sfx("pop"); }
+        save(); draw();
+      };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    });
+    $("#home").onclick = () => { sfx("tap"); sheetFresh = null; screen = "home"; render(); };
+    $("#book").onclick = () => { sfx("tap"); sheetFresh = null; screen = "stickers"; render(); };
+    $("#bgbtn").onclick = () => { sfx("tap"); P.bg = (P.bg + 1) % BG_COUNT; save(); sheet.className = "sheet bg" + P.bg; say(BG_NAMES[P.bg]); };
+    $("#newp").onclick = () => { sfx("tap"); if (S.sheets.length >= 8) S.sheets.shift(); S.sheets.push({ bg: Math.floor(Math.random() * BG_COUNT), items: [] }); S.sheetIdx = S.sheets.length - 1; save(); renderSheet(); say("A new page!"); };
+    if ($("#prevp")) { $("#prevp").onclick = () => { sfx("tap"); S.sheetIdx = (S.sheetIdx - 1 + S.sheets.length) % S.sheets.length; save(); renderSheet(); };
+      $("#nextp").onclick = () => { sfx("tap"); S.sheetIdx = (S.sheetIdx + 1) % S.sheets.length; save(); renderSheet(); }; }
+    window.onresize = () => { if (screen === "sheet") draw(); };
+    draw();
+    say(sheetFresh ? `Stick your new ${ML.STICKER_NAMES[sheetFresh] || "sticker"} on the page!` : "Drag your stickers onto the page!");
   }
 
   /* ---------- stickers ---------- */
   function renderStickers() {
     app.innerHTML = topbar(`<button class="iconbtn" id="home">🏠</button><div class="logo">My stickers</div><span class="pill">📒 ${S.stickers.length} / ${ML.STICKERS.length}</span>`) +
-      `<div class="screen"><div class="book">${ML.STICKERS.map(s => S.stickers.includes(s) ? `<button class="stk" data-s="${s}">${s}</button>` : `<div class="stk empty">?</div>`).join("")}</div></div>`;
+      `<div class="screen">${S.stickers.length ? `<button class="playbtn" id="toSheet">🖼️ Sticker play! Stick them on a page</button>` : ""}<div class="book">${ML.STICKERS.map(s => S.stickers.includes(s) ? `<button class="stk" data-s="${s}">${s}</button>` : `<div class="stk empty">?</div>`).join("")}</div></div>`;
     $("#home").onclick = () => { sfx("tap"); screen = "home"; render(); };
+    if ($("#toSheet")) $("#toSheet").onclick = () => { sfx("tap"); screen = "sheet"; render(); };
     app.querySelectorAll(".stk[data-s]").forEach(b => b.onclick = () => { sfx("pop"); b.animate([{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(10deg)" }, { transform: "scale(1)" }], 500); say(ML.STICKER_NAMES[b.dataset.s] || ""); });
     say(S.stickers.length ? `You have ${S.stickers.length} stickers! Tap one!` : "Play a game to win your first sticker!");
   }

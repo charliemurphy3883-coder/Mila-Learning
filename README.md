@@ -13,3 +13,5 @@ A bright, talking learning app for a 4-year-old. Everything is spoken aloud, so 
 Grown-ups: press and hold ⚙️ for 2 seconds. Levels, voice, microphone, backup file.
 
 Files: `index.html`, `mila.js`, `sw.js`, `manifest.webmanifest`, icons. Hosted with GitHub Pages.
+- **Sticker play**: drag won stickers onto a page (6 backgrounds, up to 8 pages). Tap a sticker to make it bigger/smaller, turn it, or bin it; drag it back to the tray to take it off.
+- **No repeats**: each game remembers what it showed lately (across rounds) so a new round brings new things.

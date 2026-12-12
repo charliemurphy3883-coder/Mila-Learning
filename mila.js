@@ -48,7 +48,16 @@
     ["Y", "yo-yo", "🪀"], ["Z", "zebra", "🦓"],
   ];
   const ABC_OF = Object.fromEntries(ABC.map(r => [r[0], r]));
-  const letterLine = L => { const r = ABC_OF[L.toUpperCase()]; return r[0] === "X" ? `X. Fox ends with X!` : `${r[0]} is for ${r[1]}`; };
+  // more pictures per letter so the same letter doesn't always show the same thing
+  const ABC_MORE = { A: [["ant", "🐜"], ["avocado", "🥑"]], B: [["banana", "🍌"], ["bear", "🐻"], ["bus", "🚌"]], C: [["car", "🚗"], ["cake", "🎂"], ["cow", "🐮"]],
+    D: [["duck", "🦆"], ["donut", "🍩"], ["dinosaur", "🦕"]], E: [["elephant", "🐘"]], F: [["frog", "🐸"], ["flower", "🌸"]], G: [["goat", "🐐"], ["giraffe", "🦒"], ["guitar", "🎸"]],
+    H: [["hat", "👒"], ["house", "🏠"]], I: [["island", "🏝️"]], J: [["jeans", "👖"]], K: [["koala", "🐨"], ["kangaroo", "🦘"], ["key", "🔑"]],
+    L: [["lemon", "🍋"], ["leaf", "🍃"], ["lollipop", "🍭"]], M: [["monkey", "🐵"], ["mouse", "🐭"], ["milk", "🥛"]], N: [["nut", "🥜"], ["noodles", "🍜"]],
+    O: [["orange", "🍊"]], P: [["penguin", "🐧"], ["panda", "🐼"], ["pizza", "🍕"]], R: [["rabbit", "🐰"], ["robot", "🤖"], ["rocket", "🚀"]],
+    S: [["snake", "🐍"], ["star", "⭐"], ["strawberry", "🍓"]], T: [["tree", "🌳"], ["train", "🚂"], ["turtle", "🐢"]], U: [["unicorn", "🦄"]],
+    V: [["van", "🚐"], ["volcano", "🌋"]], W: [["watermelon", "🍉"], ["wolf", "🐺"]], X: [["box", "📦"]] };
+  const wordFor = L => { L = L.toUpperCase(); const opts = [[ABC_OF[L][1], ABC_OF[L][2]], ...(ABC_MORE[L] || [])]; return opts[Math.floor(Math.random() * opts.length)]; };
+  const letterLine = (L, w) => { L = L.toUpperCase(); w = w || ABC_OF[L][1]; return L === "X" ? `X. ${w[0].toUpperCase() + w.slice(1)} ends with X!` : `${L} is for ${w}`; };
 
   // spelling words
   const WORDS3 = [["cat", "🐱"], ["dog", "🐶"], ["pig", "🐷"], ["sun", "☀️"], ["bus", "🚌"], ["cup", "☕"], ["bed", "🛏️"], ["fox", "🦊"],
@@ -102,14 +111,18 @@
       const set = level === 1 ? ABC.slice(0, 13) : ABC; const r = pick(set);
       const lower = level === 3; const L = lower ? r[0].toLowerCase() : r[0];
       const others = shuffle(set.filter(x => x !== r)).slice(0, level === 1 ? 2 : 3).map(x => lower ? x[0].toLowerCase() : x[0]);
-      return { kind: "letter", target: L, choices: shuffle([L, ...others]), pic: r[2], say: `Find the ${lower ? "small " : ""}letter ${r[0]}. ${letterLine(r[0])}!`, sayShort: `Find ${r[0]}.` };
+      const w = wordFor(r[0]);
+      return { kind: "letter", target: L, choices: shuffle([L, ...others]), pic: w[1], say: `Find the ${lower ? "small " : ""}letter ${r[0]}. ${letterLine(r[0], w[0])}!`, sayShort: `Find ${r[0]}.` };
     }
     if (level === 4) {
-      const r = pick(ABC), others = shuffle(ABC.filter(x => x !== r)).slice(0, 3).map(x => x[0].toLowerCase());
+      const r = pick(ABC);
+      if (Math.random() < 0.4) { const others = shuffle(ABC.filter(x => x !== r)).slice(0, 3).map(x => x[0]);
+        return { kind: "letter", target: r[0], show: r[0].toLowerCase(), choices: shuffle([r[0], ...others]), say: `This is small ${r[0]}. Find the big ${r[0]}!`, sayShort: `Find big ${r[0]}.` }; }
+      const others = shuffle(ABC.filter(x => x !== r)).slice(0, 3).map(x => x[0].toLowerCase());
       return { kind: "letter", target: r[0].toLowerCase(), show: r[0], choices: shuffle([r[0].toLowerCase(), ...others]), say: `This is big ${r[0]}. Find the small ${r[0]}!`, sayShort: `Find small ${r[0]}.` };
     }
-    const r = pick(ABC.filter(x => x[0] !== "X")), others = shuffle(ABC.filter(x => x !== r)).slice(0, 3).map(x => x[0]);
-    return { kind: "letter", target: r[0], choices: shuffle([r[0], ...others]), pic: r[2], picOnly: true, say: `What sound does ${r[1]} start with? ${r[1]}. Find the first letter!`, sayShort: `${r[1]} starts with...` };
+    const r = pick(ABC.filter(x => x[0] !== "X")), others = shuffle(ABC.filter(x => x !== r)).slice(0, 3).map(x => x[0]), w = wordFor(r[0]);
+    return { kind: "letter", target: r[0], choices: shuffle([r[0], ...others]), pic: w[1], picOnly: true, say: `What sound does ${w[0]} start with? ${w[0]}. Find the first letter!`, sayShort: `${w[0]} starts with...` };
   }
   function makeWords(level) {
     if (level === 1) {
@@ -139,12 +152,38 @@
     const set = TRACE_SETS[level], done = g => level === 1 ? traced[g] : traced[g] && traced[g.toLowerCase()];
     const todo = set.filter(g => !done(g)); const g = todo.length ? todo[0] : pick(set);
     if (level === 1) return { kind: "trace", glyphs: [g], n: +g, say: `Trace the number ${NUM_WORDS[+g]}! Start at the green dot.`, sayShort: NUM_WORDS[+g] };
-    return { kind: "trace", glyphs: [g, g.toLowerCase()], n: null, pic: ABC_OF[g][2], say: `Trace big ${g}, then small ${g}. ${letterLine(g)}! Start at the green dot.`, sayShort: `${g} ${g.toLowerCase()}` };
+    const w = wordFor(g);
+    return { kind: "trace", glyphs: [g, g.toLowerCase()], n: null, pic: w[1], say: `Trace big ${g}, then small ${g}. ${letterLine(g, w[0])}! Start at the green dot.`, sayShort: `${g} ${g.toLowerCase()}` };
   }
-  function make(act, level, ctx = {}) {
+  function make1(act, level, ctx) {
     return act === "count" ? makeCount(level) : act === "talk" ? makeTalk(level, ctx.recent || []) : act === "letters" ? makeLetters(level)
       : act === "words" ? makeWords(level) : act === "maths" ? makeMaths(level) : makeTrace(level, ctx.traced || {});
   }
+  // what makes two questions "the same" for a 4-year-old
+  function qKey(q) {
+    if (q.kind === "talk" || q.kind === "wordmatch" || q.kind === "spell") return q.word;
+    if (q.kind === "letter") return q.target.toUpperCase();
+    if (q.kind === "count" || q.kind === "give") return q.item[0];
+    if (q.kind === "findnum") return "n" + q.n;
+    if (q.kind === "add" || q.kind === "take") return q.kind + q.a + "," + q.b;
+    return null;
+  }
+  // ctx.recent = keys used lately (kept across rounds). Avoid them, and also avoid the same picture/number twice running.
+  function make(act, level, ctx = {}) {
+    const recent = ctx.recent || [], last = ctx.last || null;
+    let best = null, bestAge = -1;
+    for (let t = 0; t < 60; t++) {
+      const q = make1(act, level, ctx), k = qKey(q);
+      if (k === null) return q;
+      const sameAsLast = last && ((q.item && last.item && q.item[0] === last.item[0]) || (q.n != null && q.n === last.n && q.kind === last.kind));
+      const at = recent.lastIndexOf(k), age = at < 0 ? 1e9 : recent.length - at;
+      if (age === 1e9 && !sameAsLast) return q;
+      const score = age - (sameAsLast ? 1000 : 0);
+      if (score > bestAge) { best = q; bestAge = score; }
+    }
+    return best;
+  }
+  const remember = (list, q, max = 30) => { const k = qKey(q); if (k !== null) { list.push(k); if (list.length > max) list.splice(0, list.length - max); } return list; };
 
   // round result -> level change
   function finishRound(S, act, correct, total) {
@@ -170,6 +209,6 @@
     "🧚": "fairy", "🧜‍♀️": "mermaid", "🦕": "dinosaur", "🐳": "whale", "🦩": "flamingo", "🌻": "sunflower" };
 
   const API = { ACTS, COUNTABLES, TALK, TALK_TOPIC, ABC, WORDS3, WORDS4, STICKERS, STICKER_NAMES, NUM_WORDS, TRACE_SETS,
-    newState, make, finishRound, heardMatch, letterLine, shuffle, pick, rnd };
+    newState, make, qKey, remember, finishRound, heardMatch, letterLine, shuffle, pick, rnd };
   if (typeof module !== "undefined") module.exports = API; else root.ML = API;
 })(this);

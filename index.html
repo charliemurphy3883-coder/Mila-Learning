@@ -176,6 +176,9 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
 .gl span.y{background:var(--green);color:#fff}
 #splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:inherit}
 #splash .box{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+body.home #ver{display:none}
+@media (max-width:520px){.vdate{display:none}}
+.verpill{font-size:clamp(14px,1.9vw,18px);color:#7b5cff;white-space:nowrap}
 #ver{position:fixed;right:8px;bottom:4px;font-size:12px;opacity:.5;z-index:5}
 </style>
 </head>
@@ -189,7 +192,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v1.7 · 13 Dec";
+  const APP_VERSION = "v1.9 · 13 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -278,11 +281,12 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
   function topbar(inner) { return `<div class="top">${inner}</div>`; }
   function render() {
     hush(); stopListen();
+    document.body.classList.toggle("home", screen === "home");
     if (screen === "home") renderHome(); else if (screen === "stickers") renderStickers(); else if (screen === "sheet") renderSheet(); else if (screen === "parents") renderParents();
   }
   function renderHome() {
     const order = ["count", "talk", "letters", "words", "trace", "maths"];
-    app.innerHTML = topbar(`<div class="logo">Mila's Learning Land</div><span class="pill">⭐ ${S.stars}</span><button class="iconbtn" id="gear" aria-label="Grown-ups">⚙️<span class="hold"></span></button>`) +
+    app.innerHTML = topbar(`<div class="logo">Mila's Learning Land</div><span class="pill verpill">${APP_VERSION.split(" · ")[0]}<span class="vdate"> · ${APP_VERSION.split(" · ")[1]}</span></span><span class="pill">⭐ ${S.stars}</span><button class="iconbtn" id="gear" aria-label="Grown-ups">⚙️<span class="hold"></span></button>`) +
       `<div class="screen"><div class="hello"><div class="mascot">🦄</div><div class="bubble" id="hi">Hi ${esc(S.name)}! What shall we play?</div></div>
       <div class="tiles">${order.map(k => { const a = ML.ACTS[k]; return `<button class="tile ${locked(k) ? "locked" : ""}" style="--c:${a.color}" data-act="${k}"><span class="em">${a.icon}</span><span class="nm">${a.name}</span><span class="lv">${"⭐".repeat(S.skills[k].level)}</span></button>`; }).join("")}
         <button class="tile" style="--c:#ffbf00" data-stickers><span class="em">📒</span><span class="nm">My stickers</span><span class="lv">${S.stickers.length} of ${ML.STICKERS.length}</span></button>
@@ -550,26 +554,44 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     }
     drawBase();
     const cols = ["#ff5fa2", "#ff9f1c", "#ffd23f", "#06d6a0", "#3a86ff", "#7b5cff"]; let hue = 0, last = null, drawing = false, inside = 0, outside = 0, nagged = false, announced = {};
-    const meter = () => { const h = strokes.reduce((a, st) => a + st.hit.reduce((x, y) => x + y, 0), 0); $("#meter").style.width = Math.round(Math.min(1, h / total / .9) * 100) + "%"; };
-    const mark = (x, y) => {
-      let any = false;
-      for (const st of strokes) { const P = st.pts; for (let i = 0; i < P.length; i++) { const dx = P[i][0] - x, dy = P[i][1] - y; if (dx * dx + dy * dy < tol2) { st.hit[i] = 1; any = true; } } }
-      if (any) inside++; else outside++;
+    // each stroke has a progress point that only moves forward along the path, a little at a time,
+    // so she has to follow the whole stroke from the green dot to its very end
+    strokes.forEach(st => st.prog = -1);
+    const LOOK = Math.max(4, Math.round(9 / 1.5)); // how far ahead (in path points) a finger can jump
+    const endR = Math.max(18, 8.5 * sc), endTol2 = endR * endR;
+    let active = null;
+    const d2 = (P, x, y) => { const dx = P[0] - x, dy = P[1] - y; return dx * dx + dy * dy; };
+    const meter = () => { const h = strokes.reduce((a, st) => a + (st.done ? st.pts.length : Math.max(0, st.prog + 1)), 0); $("#meter").style.width = Math.round(Math.min(1, h / total) * 100) + "%"; };
+    const pickActive = (x, y) => {
+      // carry on the stroke she was doing, or start the next one (or any unfinished one she starts at its dot)
+      const open = strokes.filter(st => !st.done);
+      const resume = open.find(st => st.prog >= 0 && d2(st.pts[st.prog], x, y) < tol2 * 1.5);
+      if (resume) return resume;
+      const atStart = open.filter(st => st.prog < 0 && st.pts.slice(0, LOOK + 1).some(P => d2(P, x, y) < tol2));
+      return atStart.length ? atStart[0] : null;
     };
+    const mark = (x, y) => {
+      if (!active || active.done) { active = pickActive(x, y); if (!active) { outside++; return; } }
+      const st = active, P = st.pts; let moved = false;
+      const from = Math.max(0, st.prog), to = Math.min(P.length - 1, st.prog + LOOK);
+      for (let i = to; i >= from; i--) { if (i > st.prog && d2(P[i], x, y) < (i === P.length - 1 ? endTol2 : tol2)) { st.prog = i; moved = true; break; } }
+      const near = moved || P.slice(Math.max(0, st.prog - LOOK), Math.min(P.length, st.prog + LOOK + 1)).some(Q => d2(Q, x, y) < tol2 * 1.5);
+      if (near) inside++; else outside++;
+      if (st.prog >= P.length - 1) { st.done = true; active = null; doneNow = true; }
+    };
+    let doneNow = false;
     const check = async () => {
-      let changed = false;
-      strokes.forEach(st => { if (!st.done && st.hit.reduce((a, b) => a + b, 0) / st.hit.length >= .85) { st.done = true; changed = true; } });
-      if (changed) { sfx("pop"); drawBase(); }
+      if (doneNow) { doneNow = false; sfx("pop"); drawBase(); }
       meter();
       // pairs: cheer when the big letter is finished
       if (q.glyphs.length > 1 && !announced[0] && strokes.filter(st => st.gi === 0).every(st => st.done)) { announced[0] = 1; say(`Great big ${q.glyphs[0]}! Now small ${q.glyphs[0]}.`); }
       if (strokes.every(st => st.done)) {
         q.glyphs.forEach(g => S.traced[g] = (S.traced[g] || 0) + 1); save();
         await correct(q.n !== null ? `${ML.NUM_WORDS[q.n]}!` : `Big ${q.glyphs[0]} and small ${q.glyphs[0]}! ${ML.letterLine(q.glyphs[0])}!`);
-      } else if (!nagged && outside > 120 && outside > inside * 2) { nagged = true; say("Try to stay on the letter. Start at the green dot!"); }
+      } else if (!nagged && outside > 120 && outside > inside * 2) { nagged = true; say("Start at the green dot and follow the arrows!"); }
     };
     const pt = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    c.onpointerdown = e => { if (G.done) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } drawing = true; last = pt(e); mark(...last);
+    c.onpointerdown = e => { if (G.done) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } drawing = true; last = pt(e); active = null; mark(...last);
       ctx.fillStyle = cols[Math.floor(hue / 12) % cols.length]; ctx.beginPath(); ctx.arc(last[0], last[1], brush / 2, 0, 7); ctx.fill(); };
     c.onpointermove = e => {
       if (!drawing || G.done) return; const p = pt(e);
@@ -579,8 +601,8 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
       for (let i = 1; i <= n; i++) mark(last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n);
       last = p; if (hue % 4 === 0) check();
     };
-    c.onpointerup = c.onpointercancel = () => { if (!drawing) return; drawing = false; check(); };
-    $("#clear").onclick = () => { sfx("tap"); strokes.forEach(st => { st.hit.fill(0); st.done = false; }); inside = outside = 0; nagged = false; announced = {}; ctx.clearRect(0, 0, W, H); drawBase(); meter(); };
+    c.onpointerup = c.onpointercancel = () => { if (!drawing) return; drawing = false; active = null; check(); };
+    $("#clear").onclick = () => { sfx("tap"); strokes.forEach(st => { st.prog = -1; st.done = false; }); active = null; inside = outside = 0; nagged = false; announced = {}; ctx.clearRect(0, 0, W, H); drawBase(); meter(); };
   }
 
   /* ---------- end of round ---------- */

@@ -159,12 +159,12 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
 <div id="app"></div>
 <canvas id="fx"></canvas>
 <div id="ver"></div>
-<div id="splash"><div class="box"><div class="mascot">🦄</div><div class="logo" style="flex:none;font-size:clamp(34px,6vw,60px)">Mila's Learning Land</div><button class="btn go" id="start" style="font-size:clamp(28px,4vw,40px);padding:20px 40px">▶ Let's play!</button></div></div>
+<div id="splash"><div class="box"><div class="mascot">🦄</div><div class="logo" style="flex:none;font-size:clamp(34px,6vw,60px)">Mila's Learning Land</div><button class="btn go" id="start" style="font-size:clamp(28px,4vw,40px);padding:20px 40px">▶ Let's play!</button><p style="font-size:18px;opacity:.75;margin:0">🔊 Volume up! If there's no sound, check the iPad isn't on silent.</p></div></div>
 <script src="mila.js"></script>
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v1.1 · 12 Dec";
+  const APP_VERSION = "v1.2 · 12 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -197,24 +197,31 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
   let voice = null;
   function voices() { return ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang)); }
   function pickVoice() {
-    const vs = voices(); if (S.settings.voiceName === "__system") { voice = null; return; }
-    voice = vs.find(v => v.name === S.settings.voiceName) || vs.find(v => /premium|enhanced/i.test(v.name + v.voiceURI) && /en-(AU|GB)/i.test(v.lang))
-      || vs.find(v => /Karen|Catherine|Serena|Kate|Samantha/i.test(v.name)) || vs.find(v => /en-AU/i.test(v.lang)) || vs[0] || null;
+    // Default = the iPad's own voice (always installed). Only use a named voice if a grown-up picked one.
+    const vs = voices(); const nm = S.settings.voiceName;
+    voice = nm && nm !== "__system" ? (vs.find(v => v.name === nm) || null) : null;
   }
   if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
   let sayToken = 0;
   function say(text, opts = {}) {
     return new Promise(res => {
       if (!("speechSynthesis" in window) || !text) return res();
-      const my = ++sayToken; if (!opts.queue) speechSynthesis.cancel();
+      const my = ++sayToken; const ss = speechSynthesis;
       const u = new SpeechSynthesisUtterance(text); if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-AU";
-      u.rate = opts.rate || .92; u.pitch = opts.pitch || 1.12;
+      u.rate = opts.rate || .92; u.pitch = opts.pitch || 1.12; u.volume = 1;
       let done = false; const fin = () => { if (!done) { done = true; res(my === sayToken); } };
       u.onend = fin; u.onerror = fin; setTimeout(fin, 900 + text.length * 110);
-      speechSynthesis.speak(u);
+      const go = () => { if (my !== sayToken) return fin(); try { ss.resume(); } catch (e) { /* ignore */ } ss.speak(u); };
+      // Safari drops a speak() that comes straight after cancel(), so wait a moment when something is already talking
+      if (!opts.queue && (ss.speaking || ss.pending)) { ss.cancel(); setTimeout(go, 90); } else go();
     });
   }
-  const hush = () => { sayToken++; if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+  const hush = () => { sayToken++; if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); };
+  function unlockSound() {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older iPadOS */ }
+    audio();
+    if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+  }
 
   /* ---------- confetti ---------- */
   const cv = $("#fx"), cx = cv.getContext("2d"); let parts = [], raf = 0;
@@ -531,7 +538,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
         <div class="tog">🔤 Show the word after answering ${sw("tWords", S.settings.showWords)}</div>
         <div class="tog">🔔 Sound effects ${sw("tSound", S.settings.sound)}</div>
         <div class="tog">🔓 Unlock Adding now (otherwise unlocks at Counting level 3) ${sw("tUnlock", S.settings.unlockAll)}</div>
-        <label class="muted">Voice<select id="vp"></select></label>
+        <label class="muted">Voice (if a voice is silent, it isn't downloaded on this iPad. Pick another or use the default)<select id="vp"></select></label>
         <div class="row" style="justify-content:flex-start"><button class="btn small" id="testV">🔊 Test voice</button><button class="btn small" id="saveNm">Save name</button></div>
       </section>
       <section class="card"><h3>Backup</h3>
@@ -545,7 +552,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     app.querySelectorAll(".lvb").forEach(b => b.onclick = () => { S.skills[b.dataset.k].level = +b.dataset.l; S.skills[b.dataset.k].rounds = []; save(); renderParents(); });
     const tog = (id, k) => { $(id).onclick = () => { S.settings[k] = !S.settings[k]; if (k === "mic") micBroken = false; save(); $(id).setAttribute("aria-checked", S.settings[k]); }; };
     tog("#tMic", "mic"); tog("#tWords", "showWords"); tog("#tSound", "sound"); tog("#tUnlock", "unlockAll");
-    const vp = $("#vp"), fill = () => { const vs = voices(); vp.innerHTML = `<option value="__system" ${S.settings.voiceName === "__system" ? "selected" : ""}>iPad default voice</option>` + vs.map(v => `<option value="${esc(v.name)}" ${voice && v.name === voice.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})${/premium|enhanced/i.test(v.name + v.voiceURI) ? " ★" : ""}</option>`).join(""); };
+    const vp = $("#vp"), fill = () => { const vs = voices(); vp.innerHTML = `<option value="__system" ${!S.settings.voiceName || S.settings.voiceName === "__system" ? "selected" : ""}>iPad default voice (recommended)</option>` + vs.map(v => `<option value="${esc(v.name)}" ${voice && v.name === voice.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""); };
     fill(); if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", fill);
     vp.onchange = () => { S.settings.voiceName = vp.value; save(); pickVoice(); say(`Hi ${S.name}! How many apples? One, two, three!`); };
     $("#testV").onclick = () => { audio(); say(`Hi ${S.name}! What is this? It's a horse!`); };
@@ -577,7 +584,7 @@ select,textarea,input{font:inherit;font-size:17px;border-radius:14px;border:2px 
     if (e.target.closest(".mascot") || e.target.closest("#hi")) { sfx("pop"); say(`Hi ${S.name}! I'm Sparkle the unicorn! Tap a picture to play!`); }
   });
   $("#start").onclick = () => {
-    audio(); sfx("fanfare"); $("#splash").remove(); render();
+    unlockSound(); sfx("fanfare"); $("#splash").remove(); render();
     say(`Hi ${S.name}! Welcome to your Learning Land! What shall we play today?`);
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden) { hush(); stopListen(); } });

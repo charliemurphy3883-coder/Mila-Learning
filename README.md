@@ -6,7 +6,7 @@ A bright, talking learning app for a 4-year-old. Everything is spoken aloud, so 
 - **What is it?**: a big picture, she taps the microphone and says what it is (horse, banana, lion...). Without a microphone she says it out loud and taps "I said it!".
 - **Letters**: find the letter, small letters, big & small, first sounds.
 - **Words**: match the word to the picture, then spell it with letter tiles.
-- **Tracing**: trace numbers, BIG letters and small letters with a rainbow brush.
+- **Tracing**: NSW Foundation formation with start dots, stroke numbers and direction arrows. Numbers, then big + small letter pairs (Aa, Bb...).
 - **Adding**: add and take away with pictures (unlocks at Counting level 2).
 - **Stickers**: every round of 5 wins a sticker for her sticker book.
 

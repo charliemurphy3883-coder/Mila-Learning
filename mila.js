@@ -61,7 +61,7 @@
     talk: { name: "What is it?", icon: "🦁", color: "#ff9f1c", max: 5, levels: ["Farm & pets", "Fruit & treats", "Wild animals", "Things around us", "Tricky ones"] },
     letters: { name: "Letters", icon: "🔤", color: "#2ec4b6", max: 5, levels: ["Find A to M", "Find A to Z", "Small letters", "Big & small", "First sounds"] },
     words: { name: "Words", icon: "📖", color: "#7b5cff", max: 4, levels: ["Match the word", "Spell (with help)", "Spell it", "Longer words"] },
-    trace: { name: "Tracing", icon: "✏️", color: "#3a86ff", max: 3, levels: ["Numbers", "BIG letters", "small letters"] },
+    trace: { name: "Tracing", icon: "✏️", color: "#3a86ff", max: 2, levels: ["Numbers", "Letters Aa"] },
     maths: { name: "Adding", icon: "➕", color: "#06d6a0", max: 5, levels: ["Add to 5", "Add to 10", "Take away to 5", "Take away to 10", "Mix it up"] },
   };
 
@@ -134,13 +134,12 @@
     return { kind: "take", item: it, a, b, n: a - b, choices: choicesAround(a - b, 3, 0, hi),
       say: `${NUM_WORDS[a]} ${it[1]}. ${NUM_WORDS[b]} go away. How many are left?`, sayShort: `${a} take away ${b}?` };
   }
-  const TRACE_SETS = { 1: "123456789".split("").concat(["0"]), 2: ABC.map(r => r[0]), 3: ABC.map(r => r[0].toLowerCase()) };
+  const TRACE_SETS = { 1: "1234567890".split(""), 2: ABC.map(r => r[0]) };
   function makeTrace(level, traced) {
-    const set = TRACE_SETS[level], todo = set.filter(g => !traced[g]);
-    const g = todo.length ? todo[0] : pick(set);
-    const isNum = /\d/.test(g);
-    return { kind: "trace", glyph: g, say: isNum ? `Trace the number ${NUM_WORDS[+g]}!` : `Trace the ${g === g.toLowerCase() ? "small" : "big"} letter ${g.toUpperCase()}. ${letterLine(g)}!`,
-      sayShort: isNum ? NUM_WORDS[+g] : g.toUpperCase(), pic: isNum ? null : ABC_OF[g.toUpperCase()][2], n: isNum ? +g : null };
+    const set = TRACE_SETS[level], done = g => level === 1 ? traced[g] : traced[g] && traced[g.toLowerCase()];
+    const todo = set.filter(g => !done(g)); const g = todo.length ? todo[0] : pick(set);
+    if (level === 1) return { kind: "trace", glyphs: [g], n: +g, say: `Trace the number ${NUM_WORDS[+g]}! Start at the green dot.`, sayShort: NUM_WORDS[+g] };
+    return { kind: "trace", glyphs: [g, g.toLowerCase()], n: null, pic: ABC_OF[g][2], say: `Trace big ${g}, then small ${g}. ${letterLine(g)}! Start at the green dot.`, sayShort: `${g} ${g.toLowerCase()}` };
   }
   function make(act, level, ctx = {}) {
     return act === "count" ? makeCount(level) : act === "talk" ? makeTalk(level, ctx.recent || []) : act === "letters" ? makeLetters(level)

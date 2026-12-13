@@ -212,7 +212,7 @@ body.home #ver{display:none}
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v2.1 · 13 Dec";
+  const APP_VERSION = "v2.2 · 13 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -228,7 +228,16 @@ body.home #ver{display:none}
 
   /* ---------- sound ---------- */
   let AC = null;
-  const audio = () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { /* no audio */ } };
+  const audio = () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== "running") AC.resume(); } catch (e) { /* no audio */ } };
+  // iPhone/iPad can leave the sound player "suspended" or "interrupted" (after the mic, a call, or switching apps): wake it on every touch
+  document.addEventListener("pointerdown", () => { if (AC && AC.state !== "running") { try { AC.resume(); } catch (e) { /* ignore */ } } }, true);
+  async function ensureAudio() {
+    audio(); if (!AC) return false; if (AC.state === "running") return true;
+    try { await Promise.race([AC.resume(), wait(400)]); } catch (e) { /* ignore */ }
+    if (AC.state !== "running") { try { AC.close(); } catch (e) { /* ignore */ } AC = null; audio(); try { await Promise.race([AC.resume(), wait(400)]); } catch (e) { /* ignore */ } }
+    return !!AC && AC.state === "running";
+  }
+  const resetAudio = () => { try { if (AC) AC.close(); } catch (e) { /* ignore */ } AC = null; try { bufCache.clear(); } catch (e) { /* ignore */ } };
   function tone(f, t0, dur, type = "sine", vol = .18) {
     if (!AC || !S.settings.sound) return; const o = AC.createOscillator(), g = AC.createGain();
     o.type = type; o.frequency.setValueAtTime(f, AC.currentTime + t0); g.gain.setValueAtTime(0, AC.currentTime + t0);
@@ -302,13 +311,14 @@ body.home #ver{display:none}
   function stopClip() { if (curSrc) { const s0 = curSrc; curSrc = null; try { s0.onended = null; s0.stop(); } catch (e) { /* already stopped */ } } }
   async function playPlan(p, my) {
     audio(); if (!AC) return null;
+    if (!(await ensureAudio())) return null; // can't play clips right now: use the device voice instead of silence
     let bufs; try { bufs = await Promise.all(p.map(x => typeof x === "string" ? clipBuffer(x) : null)); } catch (e) { return null; }
     if (my !== sayToken) return false;
     if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
     for (let i = 0; i < p.length; i++) {
       if (my !== sayToken) return false;
       if (!bufs[i]) { await wait(p[i].pause); continue; }
-      await new Promise(res => { const src = AC.createBufferSource(); src.buffer = bufs[i]; src.connect(AC.destination); curSrc = src;
+      await new Promise(res => { const src = AC.createBufferSource(); src.buffer = bufs[i]; const gn = AC.createGain(); gn.gain.value = 1; src.connect(gn).connect(AC.destination); curSrc = src;
         src.onended = () => { if (curSrc === src) curSrc = null; res(); }; src.start(); setTimeout(res, bufs[i].duration * 1000 + 500); });
     }
     return my === sayToken;
@@ -842,7 +852,8 @@ body.home #ver{display:none}
       const d = new Float32Array(an.fftSize); const tick = () => { an.getFloatTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); onLevel(m); raf = requestAnimationFrame(tick); }; tick(); } catch (e) { /* meter is optional */ }
     mr.start(); const t0 = Date.now();
     return { t0, stop: async () => { cancelAnimationFrame(raf); mr.stop(); const b = await done; stream.getTracks().forEach(t => t.stop());
-      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* ignore */ } return b; } };
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* ignore */ }
+      resetAudio(); return b; } };
   }
   async function pcmOf(blob) { audio(); const b = await decode(await new Response(blob).arrayBuffer()); return { x: b.getChannelData(0), sr: b.sampleRate }; }
   const firstToDo = () => { const i = MV.GROUPS.findIndex(g => g.lines.some(l => !localKeys.has(l.key))); return i < 0 ? 0 : i; };
@@ -932,7 +943,7 @@ body.home #ver{display:none}
         <div class="tog">🗣️ Use the recorded voice in the games ${sw("tMyVoice", S.settings.myVoice !== false)}</div></section>
       <section class="card"><h3>🔊 Sound check</h3>
         <p class="muted">No talking? On iPhone and iPad the <b>silent switch</b> (or Action button) mutes the talking voice. Turn silent off and turn the volume up, then test.</p>
-        <div class="row" style="justify-content:flex-start"><button class="btn small" id="chkFx">🔔 Test sound effects</button><button class="btn small" id="chkVoice">🗣️ Test talking</button></div>
+        <div class="row" style="justify-content:flex-start"><button class="btn small" id="chkFx">🔔 Test sound effects</button><button class="btn small" id="chkVoice">🗣️ Test talking</button><button class="btn small" id="chkMine">🎙️ Test my recorded voice</button></div>
         <p class="muted" id="chkMsg"></p></section>
       <section class="card"><h3>Settings</h3>
         <label class="muted">Name<input id="nm" value="${esc(S.name)}"></label>
@@ -963,6 +974,15 @@ body.home #ver{display:none}
     vp.onchange = () => { S.settings.voiceName = vp.value; save(); pickVoice(); say(`Hi ${S.name}! How many apples? One, two, three!`); };
     $("#testV").onclick = () => { audio(); say(`Hi ${S.name}! What is this? It's a horse!`); };
     $("#chkFx").onclick = () => { unlockSound(); const was = S.settings.sound; S.settings.sound = true; sfx("right"); S.settings.sound = was; $("#chkMsg").textContent = "Playing a jingle. If you heard it, sound effects work."; };
+    $("#chkMine").onclick = async () => {
+      const m = $("#chkMsg"); try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* ignore */ }
+      await voiceReady; const k = ["woohoo you did it", "yay well done", "one", "hooray"].find(hasClip) || [...localKeys][0] || Object.keys(remoteClips)[0];
+      if (!k) { m.textContent = "No recorded voice yet. Record some lines first."; return; }
+      const ok = await ensureAudio(); hush(); const my = sayToken;
+      m.textContent = `Playing "${k}" (${localKeys.has(k) ? "recorded on this device" : "built into the app"}). Sound player: ${AC ? AC.state : "none"}.`;
+      const r = await playPlan([k], my);
+      m.textContent += r === null ? " ✗ Couldn't play it" + (ok ? " (clip didn't load)." : " (sound player won't start: close the app fully and reopen).") : " ✓ Done. If you heard nothing, check the volume and the silent switch.";
+    };
     $("#chkVoice").onclick = () => {
       const m = $("#chkMsg"); if (!("speechSynthesis" in window)) { m.textContent = "This browser has no talking voice. Try opening the link in Safari."; return; }
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* ignore */ }

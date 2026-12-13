@@ -212,7 +212,7 @@ body.home #ver{display:none}
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v2.0 · 13 Dec";
+  const APP_VERSION = "v2.1 · 13 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -814,7 +814,7 @@ body.home #ver{display:none}
       segs[bi] = { s: segs[bi].s, e: segs[bi + 1].e, top: Math.max(segs[bi].top, segs[bi + 1].top) }; segs.splice(bi + 1, 1); }
     return segs.map((g, i) => {
       const lo = i ? Math.floor((segs[i - 1].e + g.s) / 2) : 0, hi = i < segs.length - 1 ? Math.floor((g.e + segs[i + 1].s) / 2) : nf;
-      return [Math.max(lo, g.s - 12) * F, Math.min(hi, g.e + 20) * F];
+      return [Math.max(lo, g.s - 22) * F, Math.min(hi, g.e + 28) * F];
     });
   }
   // tidy one clip: even loudness, soft edges, 22 kHz mono WAV

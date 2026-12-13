@@ -157,6 +157,25 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .selbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:999px;box-shadow:0 6px 0 rgba(43,22,80,.12);z-index:5}
 .selbar button{width:58px;height:58px;border-radius:50%;background:#f3efff;font-size:28px;font-weight:700}
 .playbtn{background:linear-gradient(90deg,#ff5fa2,#7b5cff);color:#fff;border-radius:26px;padding:16px 22px;font-size:clamp(24px,3.4vw,34px);font-weight:700;box-shadow:0 7px 0 rgba(43,22,80,.18)}
+/* voice recorder */
+.vrec{max-width:900px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px;overflow:auto;padding-bottom:30px}
+.vnav{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border-radius:22px;padding:10px 14px;box-shadow:0 5px 0 rgba(43,22,80,.08)}
+.vnav b{font-size:clamp(17px,2.4vw,22px);text-align:center;flex:1}
+.vhelp{font-size:16px;color:#5b4a7a;background:#fff8d6;border-radius:18px;padding:10px 14px;margin:0}
+.vline{display:flex;align-items:center;gap:8px;background:#fff;border-radius:20px;padding:8px 10px 8px 14px;box-shadow:0 4px 0 rgba(43,22,80,.07);border:3px solid transparent}
+.vline .vn{width:30px;height:30px;border-radius:50%;background:#eee8ff;display:grid;place-items:center;font-weight:700;flex:none;font-family:system-ui,sans-serif;font-size:15px}
+.vline .vt{flex:1;font-size:clamp(20px,3vw,28px);line-height:1.15}
+.vline.has .vn{background:#ffe08a}.vline.ok{border-color:#06d6a0}.vline.ok .vn{background:#06d6a0;color:#fff}
+.vline button{width:48px;height:48px;border-radius:50%;background:#f3efff;font-size:20px;flex:none}
+.vline button:disabled{opacity:.3}
+.vline button.on{background:#06d6a0;color:#fff}
+.vline.recme{border-color:#ef476f}
+.vbig{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.vbig .btn{font-size:clamp(20px,3vw,26px)}
+.vmeter{height:14px;width:min(320px,70vw);background:#eee8ff;border-radius:9px;overflow:hidden}
+.vmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#06d6a0,#ffd23f,#ef476f)}
+.vmsg{text-align:center;font-size:18px;min-height:24px;margin:0}
+.vfoot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 /* grown-ups */
 .parents{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:20px;-webkit-user-select:text;user-select:text}
 .card{background:#fff;border-radius:26px;padding:18px 20px;box-shadow:0 6px 0 rgba(43,22,80,.08);display:flex;flex-direction:column;gap:10px}
@@ -189,10 +208,11 @@ body.home #ver{display:none}
 <div id="splash"><div class="box"><div class="mascot">🦄</div><div class="logo" style="flex:none;font-size:clamp(34px,6vw,60px)">Mila's Learning Land</div><button class="btn go" id="start" style="font-size:clamp(28px,4vw,40px);padding:20px 40px">▶ Let's play!</button><p style="font-size:18px;opacity:.75;margin:0">🔊 Volume up, and make sure the iPhone or iPad isn't on <b>silent</b>. The talking voice is muted in silent mode.</p></div></div>
 <script src="mila.js"></script>
 <script src="trace.js"></script>
+<script src="voice.js"></script>
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v1.9 · 13 Dec";
+  const APP_VERSION = "v2.0 · 13 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -202,7 +222,7 @@ body.home #ver{display:none}
   Object.keys(ML.ACTS).forEach(k => { if (!S.skills[k]) S.skills[k] = { level: 1, rounds: [], plays: 0 }; });
   if (S.skills.trace && S.skills.trace.level > 2) S.skills.trace.level = 2;
   if (!S.countV2) { S.countV2 = 1; if (S.skills.count.level > 1) S.skills.count.level--; } // counting now starts at 1 to 5
-  S.settings = Object.assign({ voiceName: "", mic: true, sound: true, showWords: true, unlockAll: false }, S.settings || {});
+  S.settings = Object.assign({ myVoice: true, voiceName: "", mic: true, sound: true, showWords: true, unlockAll: false }, S.settings || {});
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
   $("#ver").textContent = APP_VERSION;
 
@@ -234,9 +254,15 @@ body.home #ver{display:none}
   if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
   let sayToken = 0;
   function say(text, opts = {}) {
+    const my = ++sayToken; stopClip();
+    const p = text ? voicePlan(text) : null;
+    if (p) return playPlan(p, my).then(r => r === null ? ttsSay(text, opts, my) : r);
+    return ttsSay(text, opts, my);
+  }
+  function ttsSay(text, opts, my) {
     return new Promise(res => {
       if (!("speechSynthesis" in window) || !text) return res();
-      const my = ++sayToken; const ss = speechSynthesis;
+      const ss = speechSynthesis;
       const u = new SpeechSynthesisUtterance(text); if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-AU";
       u.rate = opts.rate || .92; u.pitch = opts.pitch || 1.12; u.volume = 1;
       let done = false; const fin = () => { if (!done) { done = true; res(my === sayToken); } };
@@ -246,10 +272,54 @@ body.home #ver{display:none}
       if (!opts.queue && (ss.speaking || ss.pending)) { ss.cancel(); setTimeout(go, 90); } else go();
     });
   }
-  const hush = () => { sayToken++; if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); };
+  const hush = () => { sayToken++; stopClip(); if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); };
+
+  /* ---------- recorded voice (a grown-up's own voice) ---------- */
+  const VDB = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("mila-voice", 1); r.onupgradeneeded = () => r.result.createObjectStore("clips"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("clips", mode); const r = fn(t.objectStore("clips")); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); };
+    return { get: k => tx("readonly", st => st.get(k)), put: (k, v) => tx("readwrite", st => st.put(v, k)), keys: () => tx("readonly", st => st.getAllKeys()), clear: () => tx("readwrite", st => st.clear()) };
+  })();
+  const localKeys = new Set(); let remoteClips = {};
+  S.voiceOk = S.voiceOk || {};
+  const hasClip = k => localKeys.has(k) || !!remoteClips[k];
+  const voicePlan = text => S.settings.myVoice !== false && (localKeys.size || Object.keys(remoteClips).length) ? MV.plan(text, hasClip) : null;
+  const voiceReady = (async () => {
+    try { (await VDB.keys()).forEach(k => localKeys.add(k)); } catch (e) { /* no IndexedDB */ }
+    try { const r = await fetch("voice/manifest.json", { cache: "no-cache" }); if (r.ok) remoteClips = (await r.json()).clips || {}; } catch (e) { /* no shared voice yet */ }
+  })();
+  const bufCache = new Map();
+  const decode = ab => new Promise((res, rej) => { const p = AC.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+  async function clipBuffer(k) {
+    if (bufCache.has(k)) return bufCache.get(k);
+    let ab;
+    if (localKeys.has(k)) { const v = await VDB.get(k); ab = await new Response(v.wav).arrayBuffer(); }
+    else { const r = await fetch("voice/" + remoteClips[k]); if (!r.ok) throw new Error("missing clip"); ab = await r.arrayBuffer(); }
+    const b = await decode(ab); bufCache.set(k, b); if (bufCache.size > 150) bufCache.delete(bufCache.keys().next().value); return b;
+  }
+  let curSrc = null;
+  function stopClip() { if (curSrc) { const s0 = curSrc; curSrc = null; try { s0.onended = null; s0.stop(); } catch (e) { /* already stopped */ } } }
+  async function playPlan(p, my) {
+    audio(); if (!AC) return null;
+    let bufs; try { bufs = await Promise.all(p.map(x => typeof x === "string" ? clipBuffer(x) : null)); } catch (e) { return null; }
+    if (my !== sayToken) return false;
+    if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    for (let i = 0; i < p.length; i++) {
+      if (my !== sayToken) return false;
+      if (!bufs[i]) { await wait(p[i].pause); continue; }
+      await new Promise(res => { const src = AC.createBufferSource(); src.buffer = bufs[i]; src.connect(AC.destination); curSrc = src;
+        src.onended = () => { if (curSrc === src) curSrc = null; res(); }; src.start(); setTimeout(res, bufs[i].duration * 1000 + 500); });
+    }
+    return my === sayToken;
+  }
+  const playClip = async k => { hush(); const my = sayToken; return playPlan([k], my); };
+  // warm up the numbers so counting along is instant
+  const warmNumbers = () => voiceReady.then(() => { if (AC) ML.NUM_WORDS.forEach(n => { if (hasClip(n)) clipBuffer(n).catch(() => {}); }); });
+
   function unlockSound() {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older iPadOS */ }
-    audio();
+    audio(); warmNumbers();
     if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
   }
 
@@ -282,7 +352,7 @@ body.home #ver{display:none}
   function render() {
     hush(); stopListen();
     document.body.classList.toggle("home", screen === "home");
-    if (screen === "home") renderHome(); else if (screen === "stickers") renderStickers(); else if (screen === "sheet") renderSheet(); else if (screen === "parents") renderParents();
+    if (screen === "home") renderHome(); else if (screen === "stickers") renderStickers(); else if (screen === "sheet") renderSheet(); else if (screen === "voice") renderVoice(); else if (screen === "parents") renderParents();
   }
   function renderHome() {
     const order = ["count", "talk", "letters", "words", "trace", "maths"];
@@ -715,6 +785,134 @@ body.home #ver{display:none}
     say(S.stickers.length ? `You have ${S.stickers.length} stickers! Tap one!` : "Play a game to win your first sticker!");
   }
 
+  /* ---------- record your voice: 5 lines per recording, split at the pauses ---------- */
+  const VR = { g: null, rec: null, msg: "", busy: false };
+  function wavBlob(x, sr) {
+    const n = x.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const s0 = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i * 2, s0 < 0 ? s0 * 0x8000 : s0 * 0x7fff, true); }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+  // find the spoken lines in a recording: returns [[start,end] in samples] or { heard: n } if too few
+  function splitLines(x, sr, want) {
+    const F = Math.round(sr / 100), nf = Math.floor(x.length / F), rms = new Float32Array(nf);
+    for (let f = 0; f < nf; f++) { let a = 0; for (let i = f * F; i < (f + 1) * F; i++) a += x[i] * x[i]; rms[f] = Math.sqrt(a / F); }
+    for (let f = 0; f < Math.min(nf, 18); f++) rms[f] = 0;                  // the tap on Record
+    for (let f = Math.max(0, nf - 30); f < nf; f++) rms[f] = 0;              // the tap on Stop
+    const sorted = Array.from(rms).filter(r => r > 0).sort((a, b) => a - b); if (!sorted.length) return { heard: 0 };
+    const noise = sorted[Math.floor(sorted.length * .15)], peak = sorted[Math.floor(sorted.length * .99)];
+    const thr = Math.max(noise * 3, noise + (peak - noise) * .08, .003);
+    let segs = [], cur = null;
+    for (let f = 0; f < nf; f++) {
+      if (rms[f] > thr) { if (cur && f - cur.e <= 15) cur.e = f; else { cur = { s: f, e: f, top: 0 }; segs.push(cur); } cur.top = Math.max(cur.top, rms[f]); }
+    }
+    segs = segs.filter(g => g.e - g.s >= 7 && g.top > thr * 2);
+    if (segs.length < want) return { heard: segs.length };
+    while (segs.length > want) { let bi = 0, bg = 1e9; for (let i = 0; i < segs.length - 1; i++) { const gp = segs[i + 1].s - segs[i].e; if (gp < bg) { bg = gp; bi = i; } }
+      segs[bi] = { s: segs[bi].s, e: segs[bi + 1].e, top: Math.max(segs[bi].top, segs[bi + 1].top) }; segs.splice(bi + 1, 1); }
+    return segs.map((g, i) => {
+      const lo = i ? Math.floor((segs[i - 1].e + g.s) / 2) : 0, hi = i < segs.length - 1 ? Math.floor((g.e + segs[i + 1].s) / 2) : nf;
+      return [Math.max(lo, g.s - 12) * F, Math.min(hi, g.e + 20) * F];
+    });
+  }
+  // tidy one clip: even loudness, soft edges, 22 kHz mono WAV
+  function makeClip(x, sr, a, b) {
+    const seg = x.subarray(a, b), F = Math.round(sr / 100); let tot = 0, cnt = 0, pk = 0;
+    const fr = []; for (let i = 0; i + F <= seg.length; i += F) { let q = 0; for (let j = i; j < i + F; j++) q += seg[j] * seg[j]; fr.push(Math.sqrt(q / F)); }
+    const loud = fr.slice().sort((p, q) => q - p).slice(0, Math.max(1, Math.floor(fr.length * .5)));
+    loud.forEach(r => { tot += r * r; cnt++; }); for (let i = 0; i < seg.length; i++) pk = Math.max(pk, Math.abs(seg[i]));
+    const rmsV = Math.sqrt(tot / Math.max(1, cnt)); let gain = Math.min(10, Math.max(.5, .1 / Math.max(1e-4, rmsV))); gain = Math.min(gain, .95 / Math.max(1e-4, pk));
+    const OUT = 22050, ratio = sr / OUT, n = Math.floor(seg.length / ratio), y = new Float32Array(n), fade = Math.floor(OUT * .012);
+    for (let i = 0; i < n; i++) { const t = i * ratio, k = Math.floor(t), fr2 = t - k; y[i] = ((seg[k] || 0) * (1 - fr2) + (seg[k + 1] || 0) * fr2) * gain; }
+    for (let i = 0; i < fade && i < n; i++) { y[i] *= i / fade; y[n - 1 - i] *= i / fade; }
+    return wavBlob(y, OUT);
+  }
+  async function startRec(onLevel) {
+    hush(); audio();
+    if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error("This browser can't record. Open the app in Safari or Chrome.");
+    try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (e) { /* ignore */ }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+    const mr = new MediaRecorder(stream), chunks = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise(res => { mr.onstop = () => res(new Blob(chunks, { type: mr.mimeType || "audio/mp4" })); });
+    let raf = 0, an = null;
+    try { const src = AC.createMediaStreamSource(stream); an = AC.createAnalyser(); an.fftSize = 1024; src.connect(an);
+      const d = new Float32Array(an.fftSize); const tick = () => { an.getFloatTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); onLevel(m); raf = requestAnimationFrame(tick); }; tick(); } catch (e) { /* meter is optional */ }
+    mr.start(); const t0 = Date.now();
+    return { t0, stop: async () => { cancelAnimationFrame(raf); mr.stop(); const b = await done; stream.getTracks().forEach(t => t.stop());
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* ignore */ } return b; } };
+  }
+  async function pcmOf(blob) { audio(); const b = await decode(await new Response(blob).arrayBuffer()); return { x: b.getChannelData(0), sr: b.sampleRate }; }
+  const firstToDo = () => { const i = MV.GROUPS.findIndex(g => g.lines.some(l => !localKeys.has(l.key))); return i < 0 ? 0 : i; };
+  async function saveClip(key, wav) { await VDB.put(key, { wav, t: Date.now() }); localKeys.add(key); bufCache.delete(key); delete S.voiceOk[key]; save(); }
+
+  function renderVoice() {
+    if (VR.g === null) VR.g = firstToDo();
+    const G0 = MV.GROUPS[VR.g], total = MV.ALL_KEYS.size, done = [...MV.ALL_KEYS].filter(k => localKeys.has(k)).length, ticked = [...MV.ALL_KEYS].filter(k => S.voiceOk[k] && localKeys.has(k)).length;
+    const recAll = VR.rec && VR.rec.line === null, recOne = VR.rec && VR.rec.line !== null;
+    app.innerHTML = topbar(`<button class="iconbtn" id="back" aria-label="Back">⬅️</button><div class="logo">Record your voice</div><span class="pill">${done} / ${total} recorded · ${ticked} ✓</span>`) +
+      `<div class="screen"><div class="vrec">
+        <div class="vnav"><button class="iconbtn" id="vPrev" aria-label="Previous group">◀</button><b>${esc(G0.title)}${G0.part ? " " + G0.part : ""}<br><span class="muted" style="font-size:15px">Group ${VR.g + 1} of ${MV.GROUPS.length}</span></b><button class="iconbtn" id="vNext" aria-label="Next group">▶</button></div>
+        <p class="vhelp">Tap <b>Record these ${G0.lines.length}</b>, read the lines top to bottom, and <b>pause for a second</b> between each one. Then tap Stop. Play each line back and tick the ones you like. Use 🔴 on a line to redo just that one.</p>
+        ${G0.lines.map((l, i) => { const has = localKeys.has(l.key), ok = has && S.voiceOk[l.key];
+          return `<div class="vline ${has ? "has" : ""} ${ok ? "ok" : ""} ${recOne && VR.rec.line === i ? "recme" : ""}"><span class="vn">${i + 1}</span><span class="vt">${esc(l.text)}</span>
+            <button data-play="${i}" ${has ? "" : "disabled"} aria-label="Play">▶</button><button data-ok="${i}" class="${ok ? "on" : ""}" ${has ? "" : "disabled"} aria-label="Good">✓</button><button data-redo="${i}" ${VR.rec && !(recOne && VR.rec.line === i) ? "disabled" : ""} aria-label="Record this line">${recOne && VR.rec.line === i ? "⏹" : "🔴"}</button></div>`; }).join("")}
+        <div class="vbig">${recAll ? `<button class="btn pink" id="vStop">⏹ Stop</button>` : `<button class="btn pink" id="vRec" ${VR.rec || VR.busy ? "disabled" : ""}>🔴 Record these ${G0.lines.length}</button>`}
+          ${VR.rec ? `<div class="vmeter"><i id="vLvl"></i></div>` : `<button class="btn" id="vPlayAll" ${G0.lines.some(l => localKeys.has(l.key)) ? "" : "disabled"}>▶ Play all</button><button class="btn" id="vTodo">⏭ Next to do</button>`}</div>
+        <p class="vmsg" id="vMsg">${VR.msg}</p>
+        <div class="vfoot"><button class="btn small" id="vExport" ${localKeys.size ? "" : "disabled"}>💾 Save voice file</button><button class="btn small" id="vImportB">📂 Load voice file</button><input type="file" id="vImport" accept=".json,application/json" hidden>
+          <button class="btn small" id="vClear" style="color:var(--red)" ${localKeys.size ? "" : "disabled"}>Delete my recordings</button></div>
+        <p class="muted" style="text-align:center">Recordings stay on this device. Save the voice file and send it to Claude to put your voice into the app on every device, or load it on another device yourself.</p>
+      </div></div>`;
+    const lvl = m => { const el = $("#vLvl"); if (el) el.style.width = Math.min(100, Math.round(m * 140)) + "%"; };
+    const go = g => { if (VR.rec) return; VR.g = (g + MV.GROUPS.length) % MV.GROUPS.length; VR.msg = ""; renderVoice(); };
+    $("#back").onclick = async () => { if (VR.rec) { try { await VR.rec.stop(); } catch (e) { /* ignore */ } VR.rec = null; } screen = "parents"; render(); };
+    $("#vPrev").onclick = () => go(VR.g - 1); $("#vNext").onclick = () => go(VR.g + 1);
+    if ($("#vTodo")) $("#vTodo").onclick = () => go(firstToDo());
+    app.querySelectorAll("[data-play]").forEach(b => b.onclick = () => playClip(G0.lines[+b.dataset.play].key));
+    app.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { const k = G0.lines[+b.dataset.ok].key; if (S.voiceOk[k]) delete S.voiceOk[k]; else S.voiceOk[k] = 1; save(); renderVoice(); });
+    if ($("#vPlayAll")) $("#vPlayAll").onclick = async () => { for (const l of G0.lines) { if (!localKeys.has(l.key)) continue; const r = await playClip(l.key); if (r === false) break; await wait(350); } };
+    const begin = async line => {
+      try { VR.msg = line === null ? "Recording… read all the lines, with a pause between each." : "Recording… say this line, then tap ⏹."; VR.rec = await startRec(lvl); VR.rec.line = line; renderVoice(); }
+      catch (e) { VR.rec = null; VR.msg = "Couldn't use the microphone: " + (e && e.message ? e.message : e) + ". Check the browser is allowed to use the microphone."; renderVoice(); }
+    };
+    const finish = async () => {
+      const r = VR.rec; if (!r) return; VR.rec = null; VR.busy = true; VR.msg = "Splitting the lines…"; renderVoice();
+      try {
+        const blob = await r.stop(), { x, sr } = await pcmOf(blob);
+        const lines = r.line === null ? G0.lines : [G0.lines[r.line]];
+        const cut = splitLines(x, sr, lines.length);
+        if (!Array.isArray(cut)) { VR.msg = cut.heard === 0 ? "I couldn't hear anything. Check the microphone and try again." : `I heard ${cut.heard} line${cut.heard === 1 ? "" : "s"} but there ${lines.length === 1 ? "is 1" : "are " + lines.length}. Try again with a slightly longer pause between lines.`; }
+        else if (r.line !== null) { await saveClip(lines[0].key, makeClip(x, sr, cut[0][0], cut[cut.length - 1][1])); VR.msg = "Got it! Play it back and tick it if you like it."; }
+        else { for (let i = 0; i < lines.length; i++) await saveClip(lines[i].key, makeClip(x, sr, cut[i][0], cut[i][1])); VR.msg = `Got all ${lines.length}! Play each one and tick the good ones.`; }
+      } catch (e) { VR.msg = "Something went wrong with that recording (" + (e && e.message ? e.message : e) + "). Try again."; }
+      VR.busy = false; renderVoice();
+    };
+    if ($("#vRec")) $("#vRec").onclick = () => begin(null);
+    if ($("#vStop")) $("#vStop").onclick = finish;
+    app.querySelectorAll("[data-redo]").forEach(b => b.onclick = () => { if (VR.rec) { if (VR.rec.line === +b.dataset.redo) finish(); return; } begin(+b.dataset.redo); });
+    $("#vExport").onclick = async () => {
+      VR.msg = "Packing your voice file…"; $("#vMsg").textContent = VR.msg;
+      const clips = {};
+      for (const k of localKeys) { const v = await VDB.get(k); if (!v) continue; const bytes = new Uint8Array(await new Response(v.wav).arrayBuffer()); let bin = ""; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); clips[k] = btoa(bin); }
+      const d = new Date(), name = `${S.name.toLowerCase()}-voice-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
+      const file = new File([JSON.stringify({ app: "mila-voice", saved: d.toISOString(), ok: S.voiceOk, clips })], name, { type: "application/json" });
+      VR.msg = `Voice file ready (${Object.keys(clips).length} lines).`; $("#vMsg").textContent = VR.msg;
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Learning Land voice" }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    };
+    $("#vImportB").onclick = () => $("#vImport").click();
+    $("#vImport").onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; f.text().then(async t => {
+      let o = null; try { o = JSON.parse(t); } catch (er) { o = null; }
+      if (!o || o.app !== "mila-voice" || !o.clips) { alertBox("That isn't a Learning Land voice file."); return; }
+      let n = 0; for (const [k, b64] of Object.entries(o.clips)) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); await VDB.put(k, { wav: new Blob([u], { type: "audio/wav" }), t: Date.now() }); localKeys.add(k); bufCache.delete(k); n++; }
+      Object.assign(S.voiceOk, o.ok || {}); save(); VR.msg = `Loaded ${n} lines.`; renderVoice();
+    }); e.target.value = ""; };
+    $("#vClear").onclick = () => confirmBox("Delete all the voice recordings on this device?", async () => { await VDB.clear(); localKeys.clear(); bufCache.clear(); S.voiceOk = {}; save(); VR.msg = "Deleted."; VR.g = 0; renderVoice(); });
+  }
+
   /* ---------- grown-ups ---------- */
   function renderParents() {
     const sw = (id, on) => `<button class="sw" id="${id}" role="switch" aria-checked="${!!on}"></button>`;
@@ -728,6 +926,10 @@ body.home #ver{display:none}
         <p class="muted">Levels go up by themselves after two great rounds in a row (and down after two hard ones). Tap a number to change it.</p></section>
       <section class="card"><h3>Tracing done</h3><div class="gl">${traceGl(1)}</div><div class="gl">${traceGl(2)}</div><div class="gl">${traceGl(3)}</div></section>
       <section class="card"><h3>Words she has said</h3><p class="muted">${talked.length ? talked.map(esc).join(", ") : "None yet."}</p></section>
+      <section class="card"><h3>🎙️ Your voice</h3>
+        <p class="muted">Record your own voice for the games, 5 lines at a time. Anything not recorded yet uses the device voice. <b id="vCount"></b></p>
+        <div class="row" style="justify-content:flex-start"><button class="btn small pink" id="toVoice">🎙️ Record your voice</button></div>
+        <div class="tog">🗣️ Use the recorded voice in the games ${sw("tMyVoice", S.settings.myVoice !== false)}</div></section>
       <section class="card"><h3>🔊 Sound check</h3>
         <p class="muted">No talking? On iPhone and iPad the <b>silent switch</b> (or Action button) mutes the talking voice. Turn silent off and turn the volume up, then test.</p>
         <div class="row" style="justify-content:flex-start"><button class="btn small" id="chkFx">🔔 Test sound effects</button><button class="btn small" id="chkVoice">🗣️ Test talking</button></div>
@@ -752,6 +954,9 @@ body.home #ver{display:none}
     $("#home").onclick = () => { screen = "home"; render(); };
     app.querySelectorAll(".lvb").forEach(b => b.onclick = () => { S.skills[b.dataset.k].level = +b.dataset.l; S.skills[b.dataset.k].rounds = []; save(); renderParents(); });
     const tog = (id, k) => { $(id).onclick = () => { S.settings[k] = !S.settings[k]; if (k === "mic") micBroken = false; save(); $(id).setAttribute("aria-checked", S.settings[k]); }; };
+    S.settings.myVoice = S.settings.myVoice !== false; tog("#tMyVoice", "myVoice");
+    voiceReady.then(() => { const el = $("#vCount"); if (el) el.textContent = `Recorded ${localKeys.size} of ${MV.ALL_KEYS.size} lines on this device` + (Object.keys(remoteClips).length ? `, ${Object.keys(remoteClips).length} in the app.` : "."); });
+    $("#toVoice").onclick = () => { screen = "voice"; render(); };
     tog("#tMic", "mic"); tog("#tWords", "showWords"); tog("#tSound", "sound"); tog("#tUnlock", "unlockAll");
     const vp = $("#vp"), fill = () => { const vs = voices(); vp.innerHTML = `<option value="__system" ${!S.settings.voiceName || S.settings.voiceName === "__system" ? "selected" : ""}>iPad default voice (recommended)</option>` + vs.map(v => `<option value="${esc(v.name)}" ${voice && v.name === voice.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""); };
     fill(); if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", fill);
@@ -800,7 +1005,7 @@ body.home #ver{display:none}
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden) { hush(); stopListen(); } });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-  window.__mila = { get S() { return S; }, get G() { return G; }, redraw: () => drawGame() };
+  window.__mila = { get S() { return S; }, get G() { return G; }, say: t => say(t), plan: t => voicePlan(t), redraw: () => drawGame() };
 })();
 </script>
 </body>

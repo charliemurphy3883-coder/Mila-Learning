@@ -208,7 +208,7 @@
     "🍩": "donut", "🍦": "ice cream", "🎈": "balloon", "🎀": "bow", "👑": "crown", "💎": "diamond", "⭐": "star", "🌙": "moon", "☀️": "sun", "🚀": "rocket", "🎠": "carousel", "🏰": "castle",
     "🧚": "fairy", "🧜‍♀️": "mermaid", "🦕": "dinosaur", "🐳": "whale", "🦩": "flamingo", "🌻": "sunflower" };
 
-  const API = { ACTS, COUNTABLES, TALK, TALK_TOPIC, ABC, WORDS3, WORDS4, STICKERS, STICKER_NAMES, NUM_WORDS, TRACE_SETS,
+  const API = { ACTS, COUNTABLES, TALK, TALK_TOPIC, ABC, ABC_MORE, WORDS3, WORDS4, STICKERS, STICKER_NAMES, NUM_WORDS, TRACE_SETS,
     newState, make, qKey, remember, finishRound, heardMatch, letterLine, shuffle, pick, rnd };
   if (typeof module !== "undefined") module.exports = API; else root.ML = API;
 })(this);

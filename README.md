@@ -15,3 +15,4 @@ Grown-ups: press and hold ⚙️ for 2 seconds. Levels, voice, microphone, backu
 Files: `index.html`, `mila.js`, `sw.js`, `manifest.webmanifest`, icons. Hosted with GitHub Pages.
 - **Sticker play**: drag won stickers onto a page (6 backgrounds, up to 8 pages). Tap a sticker to make it bigger/smaller, turn it, or bin it; drag it back to the tray to take it off.
 - **No repeats**: each game remembers what it showed lately (across rounds) so a new round brings new things.
+- **Record your voice** (Grown-ups): 282 lines in groups of 5. Read a group in one go with pauses; the app splits it into clips (`voice.js` lists the lines and stitches them into sentences). Sentences that can't be fully built from recordings use the device voice. Recordings live in IndexedDB; a voice file can be exported and the clips published to `voice/` with `voice/manifest.json` so every device uses them.

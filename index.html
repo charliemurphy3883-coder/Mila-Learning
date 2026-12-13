@@ -212,7 +212,7 @@ body.home #ver{display:none}
 <script>
 (function () {
   "use strict";
-  const APP_VERSION = "v2.2 · 13 Dec";
+  const APP_VERSION = "v2.3 · 13 Dec";
   const KEY = "mila-learning-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -293,10 +293,14 @@ body.home #ver{display:none}
   const localKeys = new Set(); let remoteClips = {};
   S.voiceOk = S.voiceOk || {};
   const hasClip = k => localKeys.has(k) || !!remoteClips[k];
-  const voicePlan = text => S.settings.myVoice !== false && (localKeys.size || Object.keys(remoteClips).length) ? MV.plan(text, hasClip) : null;
+  // only switch to the recorded voice once EVERY line is recorded, so it never swaps between voices mid-game
+  const voiceComplete = () => [...MV.ALL_KEYS].every(hasClip);
+  let voiceAll = false;
+  const voicePlan = text => S.settings.myVoice !== false && voiceAll ? MV.plan(text, hasClip) : null;
   const voiceReady = (async () => {
     try { (await VDB.keys()).forEach(k => localKeys.add(k)); } catch (e) { /* no IndexedDB */ }
     try { const r = await fetch("voice/manifest.json", { cache: "no-cache" }); if (r.ok) remoteClips = (await r.json()).clips || {}; } catch (e) { /* no shared voice yet */ }
+    voiceAll = voiceComplete();
   })();
   const bufCache = new Map();
   const decode = ab => new Promise((res, rej) => { const p = AC.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
@@ -857,7 +861,7 @@ body.home #ver{display:none}
   }
   async function pcmOf(blob) { audio(); const b = await decode(await new Response(blob).arrayBuffer()); return { x: b.getChannelData(0), sr: b.sampleRate }; }
   const firstToDo = () => { const i = MV.GROUPS.findIndex(g => g.lines.some(l => !localKeys.has(l.key))); return i < 0 ? 0 : i; };
-  async function saveClip(key, wav) { await VDB.put(key, { wav, t: Date.now() }); localKeys.add(key); bufCache.delete(key); delete S.voiceOk[key]; save(); }
+  async function saveClip(key, wav) { await VDB.put(key, { wav, t: Date.now() }); localKeys.add(key); voiceAll = voiceComplete(); bufCache.delete(key); delete S.voiceOk[key]; save(); }
 
   function renderVoice() {
     if (VR.g === null) VR.g = firstToDo();
@@ -875,7 +879,7 @@ body.home #ver{display:none}
         <p class="vmsg" id="vMsg">${VR.msg}</p>
         <div class="vfoot"><button class="btn small" id="vExport" ${localKeys.size ? "" : "disabled"}>💾 Save voice file</button><button class="btn small" id="vImportB">📂 Load voice file</button><input type="file" id="vImport" accept=".json,application/json" hidden>
           <button class="btn small" id="vClear" style="color:var(--red)" ${localKeys.size ? "" : "disabled"}>Delete my recordings</button></div>
-        <p class="muted" style="text-align:center">Recordings stay on this device. Save the voice file and send it to Claude to put your voice into the app on every device, or load it on another device yourself.</p>
+        <p class="muted" style="text-align:center">The games switch to your voice once all ${total} lines are recorded (until then they use the device voice). Recordings stay on this device. Save the voice file and send it to Claude to put your voice into the app on every device, or load it on another device yourself.</p>
       </div></div>`;
     const lvl = m => { const el = $("#vLvl"); if (el) el.style.width = Math.min(100, Math.round(m * 140)) + "%"; };
     const go = g => { if (VR.rec) return; VR.g = (g + MV.GROUPS.length) % MV.GROUPS.length; VR.msg = ""; renderVoice(); };
@@ -919,9 +923,10 @@ body.home #ver{display:none}
       let o = null; try { o = JSON.parse(t); } catch (er) { o = null; }
       if (!o || o.app !== "mila-voice" || !o.clips) { alertBox("That isn't a Learning Land voice file."); return; }
       let n = 0; for (const [k, b64] of Object.entries(o.clips)) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); await VDB.put(k, { wav: new Blob([u], { type: "audio/wav" }), t: Date.now() }); localKeys.add(k); bufCache.delete(k); n++; }
+      voiceAll = voiceComplete();
       Object.assign(S.voiceOk, o.ok || {}); save(); VR.msg = `Loaded ${n} lines.`; renderVoice();
     }); e.target.value = ""; };
-    $("#vClear").onclick = () => confirmBox("Delete all the voice recordings on this device?", async () => { await VDB.clear(); localKeys.clear(); bufCache.clear(); S.voiceOk = {}; save(); VR.msg = "Deleted."; VR.g = 0; renderVoice(); });
+    $("#vClear").onclick = () => confirmBox("Delete all the voice recordings on this device?", async () => { await VDB.clear(); localKeys.clear(); bufCache.clear(); voiceAll = voiceComplete(); S.voiceOk = {}; save(); VR.msg = "Deleted."; VR.g = 0; renderVoice(); });
   }
 
   /* ---------- grown-ups ---------- */
@@ -966,7 +971,7 @@ body.home #ver{display:none}
     app.querySelectorAll(".lvb").forEach(b => b.onclick = () => { S.skills[b.dataset.k].level = +b.dataset.l; S.skills[b.dataset.k].rounds = []; save(); renderParents(); });
     const tog = (id, k) => { $(id).onclick = () => { S.settings[k] = !S.settings[k]; if (k === "mic") micBroken = false; save(); $(id).setAttribute("aria-checked", S.settings[k]); }; };
     S.settings.myVoice = S.settings.myVoice !== false; tog("#tMyVoice", "myVoice");
-    voiceReady.then(() => { const el = $("#vCount"); if (el) el.textContent = `Recorded ${localKeys.size} of ${MV.ALL_KEYS.size} lines on this device` + (Object.keys(remoteClips).length ? `, ${Object.keys(remoteClips).length} in the app.` : "."); });
+    voiceReady.then(() => { const el = $("#vCount"); if (el) el.textContent = `Recorded ${localKeys.size} of ${MV.ALL_KEYS.size} lines on this device. ` + (voiceAll ? "All done: the games use your voice." : "The games keep using the device voice until all lines are recorded."); });
     $("#toVoice").onclick = () => { screen = "voice"; render(); };
     tog("#tMic", "mic"); tog("#tWords", "showWords"); tog("#tSound", "sound"); tog("#tUnlock", "unlockAll");
     const vp = $("#vp"), fill = () => { const vs = voices(); vp.innerHTML = `<option value="__system" ${!S.settings.voiceName || S.settings.voiceName === "__system" ? "selected" : ""}>iPad default voice (recommended)</option>` + vs.map(v => `<option value="${esc(v.name)}" ${voice && v.name === voice.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""); };
